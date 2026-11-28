@@ -527,6 +527,82 @@ class CheckoutService:
     
     @staticmethod
     @transaction.atomic
+    def void_transaction(transaction_id, user=None, reason=''):
+        """Anula una venta ya cobrada del turno abierto.
+
+        - Devuelve el stock (kilos para productos por peso, unidades para el resto).
+        - Saca del turno los ingresos de caja de esa venta, así el cierre (efectivo y
+          medios no efectivo) y las ventas del día quedan como si no hubiera existido.
+        - La venta queda en el sistema como 'Cancelada' (con motivo y quién), junto con
+          sus pagos, para poder auditarla. No se borra.
+        Solo ventas normales o al costo, y solo si el turno sigue abierto.
+        """
+        from cashregister.models import CashMovement
+        from stocks.models import Product, StockMovement, StockBatch
+
+        try:
+            tx = POSTransaction.objects.select_for_update().select_related(
+                'session__cash_shift').get(id=transaction_id)
+        except POSTransaction.DoesNotExist:
+            return False, 'Venta no encontrada'
+        if tx.status == 'cancelled':
+            return False, 'Esa venta ya está anulada'
+        if tx.status != 'completed' or tx.transaction_type not in ('sale', 'cost_sale'):
+            return False, 'Solo se pueden anular ventas cobradas'
+        shift = tx.session.cash_shift
+        if shift.status != 'open':
+            return False, 'El turno de esa venta ya está cerrado: no se puede anular'
+
+        label = f'Anulación {tx.ticket_number}'
+        for item in tx.items.select_related('product'):
+            product = Product.objects.select_for_update().get(pk=item.product_id)
+            if item.product.is_granel:
+                qty = item.quantity / Decimal('1000')
+            else:
+                qty = item.quantity * item.packaging_units
+            before = product.current_stock
+            product.current_stock = before + qty
+            product.save()
+            StockMovement.objects.create(
+                product=product, movement_type='return_in', quantity=qty,
+                unit_cost=item.unit_cost or product.cost_price,
+                stock_before=before, stock_after=product.current_stock,
+                reference=label, reference_id=tx.id, notes=reason, created_by=user,
+            )
+            if product.parent_product_id and product.parent_product.units_per_package > 0:
+                parent = Product.objects.select_for_update().get(pk=product.parent_product_id)
+                p_qty = qty / Decimal(str(parent.units_per_package))
+                p_before = parent.current_stock
+                parent.current_stock = p_before + p_qty
+                parent.save()
+                StockMovement.objects.create(
+                    product=parent, movement_type='return_in', quantity=p_qty,
+                    unit_cost=parent.cost_price, stock_before=p_before,
+                    stock_after=parent.current_stock, reference=label,
+                    reference_id=tx.id, notes=f'Auto: {label}', created_by=user,
+                )
+            if not item.product.is_granel and qty > 0:
+                # Que los lotes FIFO sigan sumando lo mismo que el stock.
+                StockBatch.objects.create(
+                    product=product, quantity_purchased=qty, quantity_remaining=qty,
+                    purchased_at=timezone.now(),
+                    purchase_price=item.unit_cost or product.cost_price or Decimal('0'),
+                    notes=label, created_by=user,
+                )
+
+        CashMovement.objects.filter(
+            cash_shift=shift, movement_type='income', reference=tx.ticket_number,
+            is_fiado_payment=False,
+        ).delete()
+
+        tx.status = 'cancelled'
+        tx.cancelled_at = timezone.now()
+        tx.notes = (f'ANULADA: {reason}'.strip() if reason else 'ANULADA')
+        tx.save()
+        return True, f'Venta {tx.ticket_number} anulada'
+
+    @staticmethod
+    @transaction.atomic
     def suspend_transaction(transaction_id):
         """Suspend a transaction for later."""
         try:

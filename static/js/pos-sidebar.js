@@ -424,6 +424,11 @@
                             data-tx-id="${tx.id}" title="Reimprimir ticket ${tx.ticket_number}">
                         <i class="fas fa-print me-1"></i>Reimprimir
                     </button>
+                    ${(typeof CAN_VOID !== 'undefined' && CAN_VOID) ? `
+                    <button class="btn btn-outline-danger btn-void-history"
+                            data-tx-id="${tx.id}" data-ticket="${tx.ticket_number}" title="Anular venta ${tx.ticket_number}">
+                        <i class="fas fa-ban me-1"></i>Anular
+                    </button>` : ''}
                 </div>
             `).join('');
 
@@ -432,6 +437,33 @@
                     e.stopPropagation();
                     const txId = btn.dataset.txId;
                     window.open(`/pos/ticket/${txId}/`, '_blank', 'width=320,height=500,menubar=no,toolbar=no');
+                });
+            });
+
+            list.querySelectorAll('.btn-void-history').forEach(btn => {
+                btn.addEventListener('click', async e => {
+                    e.stopPropagation();
+                    const ticket = btn.dataset.ticket;
+                    if (!confirm(`¿Anular la venta ${ticket}?
+Se devuelve el stock y se saca de la caja.`)) return;
+                    const reason = prompt('Motivo (opcional):', '') || '';
+                    btn.disabled = true;
+                    try {
+                        const url = VOID_URL_TEMPLATE.replace('/0/', `/${btn.dataset.txId}/`);
+                        const r = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                            body: JSON.stringify({ reason }),
+                        });
+                        const d = await r.json();
+                        window.POS_showToast?.(d.message || d.error || (d.success ? 'Venta anulada' : 'No se pudo anular'),
+                                               d.success ? 'success' : 'error');
+                        if (d.success) { historyLoaded = false; loadHistory(); }
+                        else btn.disabled = false;
+                    } catch (err) {
+                        window.POS_showToast?.('Error de conexión', 'error');
+                        btn.disabled = false;
+                    }
                 });
             });
 

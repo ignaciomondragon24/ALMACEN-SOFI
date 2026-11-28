@@ -1364,6 +1364,8 @@
     ];
 
     // Payment methods pre-loaded for fast checkout overlay
+    const CAN_VOID = {{ is_cajero_manager|yesno:'true,false' }};
+    const VOID_URL_TEMPLATE = "{% url 'pos:api_transaction_void' 0 %}";
     const MP_INTEGRACION = {{ mp_integracion|yesno:'true,false' }};
     const PAYMENT_METHODS = [
         {% for method in payment_methods %}

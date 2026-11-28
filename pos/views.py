@@ -762,6 +762,21 @@ def api_transaction_resume(request, transaction_id):
 
 
 @login_required
+@group_required(['Admin', 'Cajero Manager'])
+@require_POST
+def api_transaction_void(request, transaction_id):
+    """Anula una venta ya cobrada (devuelve stock y la saca de la caja del turno)."""
+    try:
+        data = json.loads(request.body or b'{}')
+    except json.JSONDecodeError:
+        data = {}
+    reason = (data.get('reason') or '').strip()[:200]
+    success, message = CheckoutService.void_transaction(transaction_id, request.user, reason)
+    return JsonResponse({'success': success, 'message': message,
+                         'error': None if success else message}, status=200 if success else 400)
+
+
+@login_required
 @group_required(['Admin', 'Cajero Manager', 'Cashier'])
 @require_POST
 def api_transaction_cancel(request, transaction_id):

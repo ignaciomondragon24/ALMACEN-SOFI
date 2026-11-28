@@ -167,3 +167,94 @@ class PagoSinIntegracionMPTests(TestCase):
             tx.refresh_from_db()
             self.assertEqual(tx.status, 'completed')
             self.assertEqual(list(tx.payments.values_list('payment_method__code', flat=True)), [code])
+
+
+class AnularVentaTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from cashregister.models import PaymentMethod
+        PaymentMethod.get_default_methods()
+        cls.cash = PaymentMethod.objects.get(code='cash')
+        cls.mp = PaymentMethod.objects.get(code='mercadopago')
+        ag, _ = Group.objects.get_or_create(name='Admin')
+        cg, _ = Group.objects.get_or_create(name='Cashier')
+        cls.admin = User.objects.create_user('sofi4', password='x'); cls.admin.groups.add(ag)
+        cls.caj = User.objects.create_user('caj4', password='x'); cls.caj.groups.add(cg)
+        cls.reg = CashRegister.objects.create(name='Caja 1', code='CAJA-01', is_active=True)
+        cls.shift = CashShift.objects.create(cash_register=cls.reg, cashier=cls.admin, initial_amount=Decimal('1000'))
+        cls.p = Product.objects.create(name='Aceite', sku='AC1', cost_price=Decimal('100'),
+                                       sale_price=Decimal('200'), current_stock=Decimal('10'))
+        cls.g = Product.objects.create(name='Jamon', sku='JM1', is_granel=True, cost_price=Decimal('1000'),
+                                       sale_price=Decimal('2000'), current_stock=Decimal('5'))
+
+    def _vender(self, product, qty, method, client=None):
+        import json
+        from pos.services import POSService
+        c = client or self._c()
+        tx = POSService.create_transaction(POSService.get_or_create_session(self.shift))
+        r = c.post(reverse('pos:api_cart_add'), json.dumps(
+            {'transaction_id': tx.id, 'product_id': product.pk, 'quantity': qty}), content_type='application/json')
+        self.assertEqual(r.status_code, 200, r.content)
+        tx.refresh_from_db()
+        r = c.post(reverse('pos:api_checkout'), json.dumps(
+            {'transaction_id': tx.id, 'payments': [{'method_id': method.id, 'amount': float(tx.total)}]}),
+            content_type='application/json')
+        self.assertTrue(r.json().get('success'), r.content)
+        tx.refresh_from_db()
+        return tx
+
+    def _c(self, user='sofi4'):
+        c = Client(); c.login(username=user, password='x'); return c
+
+    def _anular(self, tx, user='sofi4'):
+        import json
+        return self._c(user).post(reverse('pos:api_transaction_void', args=[tx.id]),
+                                  json.dumps({'reason': 'se equivocó'}), content_type='application/json')
+
+    def test_anular_devuelve_stock_y_saca_de_la_caja(self):
+        tx = self._vender(self.p, 3, self.mp)
+        self.p.refresh_from_db(); self.assertEqual(self.p.current_stock, Decimal('7'))
+        self.assertEqual(self.shift.get_non_cash_total(), tx.total)
+        r = self._anular(tx)
+        self.assertEqual(r.status_code, 200, r.content)
+        tx.refresh_from_db(); self.p.refresh_from_db()
+        self.assertEqual(tx.status, 'cancelled')
+        self.assertEqual(self.p.current_stock, Decimal('10'))
+        self.assertEqual(self.shift.get_non_cash_total(), Decimal('0'))
+        self.assertEqual(self.shift.get_cash_total(), Decimal('0'))
+        self.assertEqual(self.shift.calculate_expected(), Decimal('1000'))
+
+    def test_anular_efectivo_deja_esperado_como_al_inicio(self):
+        tx = self._vender(self.p, 2, self.cash)
+        self.assertEqual(self.shift.calculate_expected(), Decimal('1000') + tx.total)
+        self._anular(tx)
+        self.assertEqual(self.shift.calculate_expected(), Decimal('1000'))
+
+    def test_anular_producto_por_peso_devuelve_kilos(self):
+        tx = self._vender(self.g, 500, self.mp)   # 500 g
+        self.g.refresh_from_db(); self.assertEqual(self.g.current_stock, Decimal('4.5'))
+        self._anular(tx)
+        self.g.refresh_from_db(); self.assertEqual(self.g.current_stock, Decimal('5'))
+
+    def test_no_se_anula_dos_veces(self):
+        tx = self._vender(self.p, 1, self.mp)
+        self.assertEqual(self._anular(tx).status_code, 200)
+        self.assertEqual(self._anular(tx).status_code, 400)
+        self.p.refresh_from_db(); self.assertEqual(self.p.current_stock, Decimal('10'))
+
+    def test_turno_cerrado_no_permite_anular(self):
+        tx = self._vender(self.p, 1, self.mp)
+        self.shift.close(Decimal('1000'), '')
+        self.assertEqual(self._anular(tx).status_code, 400)
+        tx.refresh_from_db(); self.assertEqual(tx.status, 'completed')
+
+    def test_cajera_no_puede_anular(self):
+        tx = self._vender(self.p, 1, self.mp)
+        self.assertEqual(self._anular(tx, 'caj4').status_code, 403)
+        tx.refresh_from_db(); self.assertEqual(tx.status, 'completed')
+
+    def test_anulada_sale_del_historial(self):
+        tx = self._vender(self.p, 1, self.mp)
+        self._anular(tx)
+        r = self._c().get(reverse('pos:api_sales_history'))
+        self.assertNotIn(tx.id, [t['id'] for t in r.json()['transactions']])
