@@ -294,6 +294,9 @@
                 </div>
             `;
             products.slice(0, 50).forEach(p => {
+                const stockTxt = p.is_granel
+                    ? ((Number(p.stock) || 0).toLocaleString('es-AR', {maximumFractionDigits: 3}) + ' kg')
+                    : p.stock;
                 const stockColor = p.stock <= 0 ? '#e74c3c' : p.stock <= 5 ? '#f0c040' : '#2ecc71';
                 const starClass = p.is_quick ? 'fas' : 'far';
                 const starColor = p.is_quick ? '#F5D050' : '#555';
@@ -310,7 +313,7 @@
                 html += `
                     <div class="quick-product-item" tabindex="0"
                          data-product-id="${p.id}" data-is-bulk="${p.is_bulk}"
-                         role="button" title="${p.name}&#10;Código: ${p.sku || '—'}&#10;Venta: $${p.unit_price}&#10;Stock: ${p.stock}">
+                         role="button" title="${p.name}&#10;Código: ${p.sku || '—'}&#10;Venta: $${p.unit_price}&#10;Stock: ${stockTxt}">
                         <span class="quick-product-name" style="flex:1;min-width:0;">
                             ${p.name}
                             <span style="display:block;margin-top:2px;">
@@ -323,7 +326,7 @@
                                 <i class="${starClass} fa-star btn-toggle-quick" data-pid="${p.id}"
                                    style="color:${starColor};cursor:pointer;font-size:0.78rem;" title="Acceso rápido"></i>
                             </span>
-                            <span style="font-size:0.58rem;color:${stockColor};font-weight:600;">stk: ${p.stock}</span>
+                            <span style="font-size:0.58rem;color:${stockColor};font-weight:600;">stk: ${stockTxt}</span>
                         </span>
                     </div>
                 `;

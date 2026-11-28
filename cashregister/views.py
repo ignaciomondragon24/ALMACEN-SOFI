@@ -342,17 +342,22 @@ def register_create(request):
         name = request.POST.get('name', '').strip()
         location = request.POST.get('location', '').strip()
         
-        if code and name:
-            CashRegister.objects.create(
-                code=code,
-                name=name,
-                location=location
-            )
-            messages.success(request, f'Caja {code} creada correctamente.')
-            return redirect('cashregister:register_list')
+        if not name:
+            messages.error(request, 'Ingrese un nombre para la caja (ej: Caja de María).')
         else:
-            messages.error(request, 'Complete todos los campos requeridos.')
-    
+            if not code:
+                n = CashRegister.objects.count() + 1
+                code = f'CAJA-{n:02d}'
+                while CashRegister.objects.filter(code=code).exists():
+                    n += 1
+                    code = f'CAJA-{n:02d}'
+            if CashRegister.objects.filter(code__iexact=code).exists():
+                messages.error(request, f'Ya existe una caja con el código {code}.')
+            else:
+                CashRegister.objects.create(code=code, name=name, location=location)
+                messages.success(request, f'Caja {code} creada correctamente.')
+                return redirect('cashregister:register_list')
+
     return render(request, 'cashregister/register_form.html')
 
 

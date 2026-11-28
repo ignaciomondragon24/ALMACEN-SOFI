@@ -578,6 +578,13 @@
         items[newIndex].scrollIntoView({ block: 'nearest' });
     }
 
+    // Formatea kilos de forma legible: 10 kg, 2,5 kg, 0,35 kg (300 g -> "300 g" si < 1 kg)
+    function formatKg(kg) {
+        const n = Number(kg) || 0;
+        if (n > 0 && n < 1) return `${Math.round(n * 1000)} g`;
+        return `${n.toLocaleString('es-AR', {maximumFractionDigits: 3})} kg`;
+    }
+
     function showSearchResults(products) {
         if (!searchResultsList || !searchResults) return;
         
@@ -585,10 +592,12 @@
             const pkgBadge = product.packaging_type
                 ? `<span class="badge bg-${product.packaging_type === 'bulk' ? 'primary' : product.packaging_type === 'display' ? 'info' : 'success'} ms-1">${product.packaging_name || product.packaging_type}</span>`
                 : '';
-            const stockUnit = product.is_granel ? 'g' : product.unit;
-            const stockDisplay = product.stock_in_packaging !== undefined
-                ? `Stock: ${product.stock_in_packaging} ${product.packaging_name || 'uds'} (${product.stock} uds)`
-                : `Stock: ${product.stock} ${stockUnit}`;
+            // Por peso: current_stock viene en KILOS (no gramos).
+            const stockDisplay = product.is_granel
+                ? `Stock: ${formatKg(product.stock)}`
+                : (product.stock_in_packaging !== undefined
+                    ? `Stock: ${product.stock_in_packaging} ${product.packaging_name || 'uds'} (${product.stock} uds)`
+                    : `Stock: ${product.stock} ${product.unit}`);
             // SKU badge: prominent for products without barcode
             const codeLine = product.barcode
                 ? `${product.barcode}`
@@ -807,7 +816,8 @@
             priceLabel = `${formatCurrency(product.unit_price)}/${product.unit}`;
         }
 
-        const stockGrams = product.stock != null ? Math.floor(product.stock) : 0;
+        // product.stock viene en KILOS; el input del modal trabaja en gramos.
+        const stockGrams = product.stock != null ? Math.floor(Number(product.stock) * 1000 + 1e-6) : 0;
 
         const modalHtml = `
             <div class="modal fade" id="bulkQuantityModal" tabindex="-1">
@@ -845,8 +855,8 @@
                                    autofocus
                                    style="background:#0d0d1f;border:2px solid rgba(195, 50, 135,0.3);color:#fff;font-weight:700;font-size:1.5rem;border-radius:10px;">
                             ${isGranel ? (stockGrams > 0
-                                ? `<div class="text-end mt-1"><small style="color:#888;font-size:0.75rem;">Disponible: ${stockGrams}g</small></div>`
-                                : `<div class="mt-2 p-2 text-center" style="background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.35);border-radius:8px;color:#ff6b6b;font-size:0.8rem;">Sin stock cargado. Sumalo en <strong>Venta por Peso → Agregar mercadería</strong>.</div>`) : ''}
+                                ? `<div class="text-end mt-1"><small style="color:#888;font-size:0.75rem;">Disponible: ${formatKg(product.stock)}</small></div>`
+                                : `<div class="mt-2 p-2 text-center" style="background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.35);border-radius:8px;color:#ff6b6b;font-size:0.8rem;">Sin stock cargado. Sumalo en <strong>Inventario → Producto → Agregar mercadería</strong>.</div>`) : ''}
                             <div class="mt-3 text-center">
                                 <div id="bulk-price-breakdown" style="min-height:1.2em;margin-bottom:4px;"></div>
                                 <span class="fs-3 fw-bold" style="color:#00d2d3;" id="bulk-total-preview">${formatCurrency(calcTotal(parseFloat(defaultVal)))}</span>

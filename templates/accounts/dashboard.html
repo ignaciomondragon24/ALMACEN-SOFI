@@ -102,9 +102,12 @@
                             <h4 class="text-success mb-0">{{ my_sales_today|currency_ar|default:"$0,00" }}</h4>
                             <small class="text-muted">{{ my_transactions_count|default:0 }} transacciones</small>
                         </div>
-                        <div class="col-md-3 text-end">
+                        <div class="col-md-3 text-end d-flex flex-column gap-2">
                             <a href="{% url 'pos:pos_main' %}" class="btn btn-success btn-lg">
                                 <i class="fas fa-cash-register me-2"></i>Ir al POS
+                            </a>
+                            <a href="{% url 'cashregister:close_shift' user_shift.pk %}" class="btn btn-danger btn-lg" id="btn-cerrar-turno-inicio">
+                                <i class="fas fa-stop-circle me-2"></i>Cerrar Turno
                             </a>
                         </div>
                     </div>

@@ -28,6 +28,9 @@
                                 </option>
                                 {% endfor %}
                             </select>
+                            {% if is_manager %}
+                            <a href="{% url 'cashregister:register_create' %}" class="small"><i class="fas fa-plus-circle me-1"></i>Crear una caja nueva</a>
+                            {% endif %}
                             {% if form.cash_register.errors %}
                             <div class="invalid-feedback d-block">{{ form.cash_register.errors.0 }}</div>
                             {% endif %}

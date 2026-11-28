@@ -10,6 +10,11 @@
             <h2><i class="fas fa-history me-2"></i>Historial de Turnos</h2>
         </div>
         <div class="col-auto">
+            {% if is_manager %}
+            <a href="{% url 'cashregister:register_create' %}" class="btn btn-primary me-2">
+                <i class="fas fa-plus me-1"></i>Nueva Caja
+            </a>
+            {% endif %}
             <a href="{% url 'cashregister:dashboard' %}" class="btn btn-outline-primary">
                 <i class="fas fa-arrow-left me-1"></i>Volver
             </a>
