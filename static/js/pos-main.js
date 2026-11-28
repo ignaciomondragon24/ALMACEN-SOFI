@@ -2272,7 +2272,15 @@
         if (!cart.items?.length) { showToast('El carrito está vacío', 'warning'); return; }
         if (fcoActive) return;
 
-        const methods = (typeof PAYMENT_METHODS !== 'undefined') ? [...PAYMENT_METHODS] : [];
+        // Sin integración de Mercado Pago (QR/Point): MercadoPago, Débito y Crédito se cobran
+        // como un método común (solo registran la venta como pagada), sin "Point" ni QR.
+        const mpOn = (typeof MP_INTEGRACION !== 'undefined') && MP_INTEGRACION;
+        let methods = (typeof PAYMENT_METHODS !== 'undefined') ? [...PAYMENT_METHODS] : [];
+        if (!mpOn) {
+            methods = methods
+                .filter(m => m.code !== 'tarjeta_mp')
+                .map(m => m.code === 'mercadopago' ? { ...m, name: 'MercadoPago' } : m);
+        }
         if (methods.length === 0) {
             showToast('No hay métodos de pago configurados', 'error');
             return;
@@ -2444,7 +2452,9 @@
             const selectedCard = cards[selIdx];
             if (selectedCard && confirmBtn && !confirmBtn.disabled) {
                 const code = selectedCard.dataset.methodCode;
-                if (code === 'mercadopago') {
+                if (!mpOn) {
+                    confirmBtn.innerHTML = '<i class="fas fa-check me-2"></i>COBRAR';
+                } else if (code === 'mercadopago') {
                     confirmBtn.innerHTML = '<i class="fas fa-qrcode me-2"></i>CARGAR AL QR';
                 } else if (code === 'tarjeta_mp' || code === 'debit' || code === 'credit') {
                     confirmBtn.innerHTML = '<i class="fas fa-credit-card me-2"></i>ENVIAR A POINT';
@@ -2505,7 +2515,7 @@
             }
 
             // MercadoPago QR estático: cargar monto al QR físico y esperar pago
-            if (card.dataset.methodCode === 'mercadopago') {
+            if (mpOn && card.dataset.methodCode === 'mercadopago') {
                 confirmBtn.disabled = true;
                 confirmBtn.innerHTML = '<i class="fas fa-qrcode fa-beat me-2"></i>Cargando monto al QR...';
                 try {
@@ -2524,7 +2534,7 @@
             // 'debit' → fuerza débito en el Point
             // 'credit' → fuerza crédito en el Point
             const cardCode = card.dataset.methodCode;
-            if (cardCode === 'tarjeta_mp' || cardCode === 'debit' || cardCode === 'credit') {
+            if (mpOn && (cardCode === 'tarjeta_mp' || cardCode === 'debit' || cardCode === 'credit')) {
                 confirmBtn.disabled = true;
                 confirmBtn.innerHTML = '<i class="fas fa-credit-card fa-beat me-2"></i>Enviando a Point...';
                 let paymentType = null;
@@ -3042,6 +3052,7 @@
         const changeEl   = document.getElementById('mixed-change');
         const totalRecEl = document.getElementById('mixed-total-received');
         const mpSendBtn  = document.getElementById('mixed-mp-send-point');
+        if (typeof MP_INTEGRACION !== 'undefined' && !MP_INTEGRACION) mpSendBtn.style.display = 'none';
         const mpStatusEl = document.getElementById('mixed-mp-status');
         let mpPollInterval = null;
 

@@ -114,3 +114,56 @@ class PerdidasEnCeroTests(TestCase):
     def test_boton_visible_para_admin(self):
         c = Client(); c.login(username='sofi2', password='x')
         self.assertContains(c.get(reverse('accounts:dashboard')), reverse('accounts:reset_losses'))
+
+
+class PagoSinIntegracionMPTests(TestCase):
+    """Sin credenciales de Mercado Pago, el POS cobra MP/Débito/Crédito como métodos comunes."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from cashregister.models import PaymentMethod
+        PaymentMethod.get_default_methods()
+        g, _ = Group.objects.get_or_create(name='Admin')
+        cls.admin = User.objects.create_user('sofi3', password='x')
+        cls.admin.groups.add(g)
+        cls.reg = CashRegister.objects.create(name='Caja 1', code='CAJA-01', is_active=True)
+        CashShift.objects.create(cash_register=cls.reg, cashier=cls.admin, initial_amount=0)
+
+    def _pos(self):
+        c = Client(); c.login(username='sofi3', password='x')
+        return c.get(reverse('pos:pos_main'))
+
+    def test_sin_credenciales_flag_false(self):
+        r = self._pos()
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'const MP_INTEGRACION = false;')
+
+    def test_con_credenciales_flag_true(self):
+        from mercadopago.models import MPCredentials
+        MPCredentials.objects.create(name='x', access_token='t', is_active=True)
+        self.assertContains(self._pos(), 'const MP_INTEGRACION = true;')
+
+    def test_cobro_con_mercadopago_y_cuenta_dni_registra_pago_comun(self):
+        import json
+        from cashregister.models import PaymentMethod
+        from pos.services import POSService
+        from pos.models import POSTransaction
+        p = Product.objects.create(name='Queso', sku='QQ1', cost_price=Decimal('100'),
+                                   sale_price=Decimal('200'), current_stock=Decimal('5'))
+        shift = CashShift.objects.get(cashier=self.admin, status='open')
+        PaymentMethod.objects.get_or_create(code='cuenta_dni', defaults={'name': 'Cuenta DNI', 'is_cash': False})
+        c = Client(); c.login(username='sofi3', password='x')
+        for code in ('mercadopago', 'cuenta_dni'):
+            tx = POSService.create_transaction(POSService.get_or_create_session(shift))
+            r = c.post(reverse('pos:api_cart_add'), json.dumps(
+                {'transaction_id': tx.id, 'product_id': p.pk, 'quantity': 1}), content_type='application/json')
+            self.assertEqual(r.status_code, 200, r.content)
+            tx.refresh_from_db()
+            m = PaymentMethod.objects.get(code=code)
+            r = c.post(reverse('pos:api_checkout'), json.dumps(
+                {'transaction_id': tx.id, 'payments': [{'method_id': m.id, 'amount': float(tx.total)}]}),
+                content_type='application/json')
+            self.assertTrue(r.json().get('success'), r.content)
+            tx.refresh_from_db()
+            self.assertEqual(tx.status, 'completed')
+            self.assertEqual(list(tx.payments.values_list('payment_method__code', flat=True)), [code])

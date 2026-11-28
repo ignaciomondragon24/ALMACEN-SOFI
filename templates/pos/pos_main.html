@@ -1364,6 +1364,7 @@
     ];
 
     // Payment methods pre-loaded for fast checkout overlay
+    const MP_INTEGRACION = {{ mp_integracion|yesno:'true,false' }};
     const PAYMENT_METHODS = [
         {% for method in payment_methods %}
         { id: {{ method.id }}, name: "{{ method.name|escapejs }}", code: "{{ method.code }}", icon: "{{ method.icon }}" },

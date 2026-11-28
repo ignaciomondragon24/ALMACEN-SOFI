@@ -31,6 +31,16 @@ from company.models import Company
 from decorators.decorators import group_required
 
 
+def _mp_integracion_activa():
+    """True si hay credenciales de Mercado Pago activas (QR / Point). Sin ellas, MercadoPago,
+    Débito y Crédito se cobran como un método común: solo registran la venta como pagada."""
+    try:
+        from mercadopago.models import MPCredentials
+        return MPCredentials.get_active() is not None
+    except Exception:
+        return False
+
+
 @login_required
 @group_required(['Admin', 'Cajero Manager', 'Cashier'])
 def pos_main(request):
@@ -108,6 +118,7 @@ def pos_main(request):
         'quick_buttons': quick_buttons,
         'quick_access_products': quick_access_products,
         'payment_methods': payment_methods,
+        'mp_integracion': _mp_integracion_activa(),
         'suspended_count': suspended_count,
         'categories': categories,
         'keyboard_shortcuts': keyboard_shortcuts,
