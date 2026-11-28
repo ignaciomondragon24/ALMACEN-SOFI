@@ -155,6 +155,7 @@ def dashboard_view(request):
         losses_qs = StockMovement.objects.filter(
             movement_type='adjustment_out',
             created_at__date__gte=month_start,
+            excluida_de_perdidas=False,
         ).select_related('product')
 
         def _classify(ref_text):
@@ -225,6 +226,27 @@ def dashboard_view(request):
         context['total_registers'] = CashRegister.objects.filter(is_active=True).count()
     
     return render(request, 'accounts/dashboard.html', context)
+
+
+@login_required
+@group_required(['Admin'])
+def reset_losses(request):
+    """Pone las pérdidas en cero: marca los movimientos de pérdida existentes para que
+    no sumen en los reportes. No borra nada ni toca el stock ni el kardex."""
+    from django.db.models import Q
+    from stocks.models import StockMovement
+    if request.method != 'POST':
+        return redirect('accounts:dashboard')
+    n = StockMovement.objects.filter(excluida_de_perdidas=False).filter(
+        Q(movement_type='adjustment_out')
+        | Q(movement_type='sale', reference__startswith='Consumo interno ')
+    ).update(excluida_de_perdidas=True)
+    messages.success(request, f'Pérdidas en cero. Se dejaron de contar {n} movimientos anteriores; '
+                              'el stock y el historial no cambiaron.')
+    nxt = request.POST.get('next', '')
+    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        return redirect(nxt)
+    return redirect('accounts:dashboard')
 
 
 @login_required

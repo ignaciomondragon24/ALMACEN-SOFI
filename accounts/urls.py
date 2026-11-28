@@ -10,6 +10,7 @@ urlpatterns = [
     # Authentication
     path('', views.home_view, name='home'),
     path('dashboard/', views.dashboard_view, name='dashboard'),
+    path('reset-perdidas/', views.reset_losses, name='reset_losses'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     

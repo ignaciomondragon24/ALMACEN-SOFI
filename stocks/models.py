@@ -811,6 +811,13 @@ class StockMovement(models.Model):
         'Fecha',
         auto_now_add=True
     )
+    excluida_de_perdidas = models.BooleanField(
+        'Excluida de pérdidas',
+        default=False,
+        help_text='Si está marcada, el movimiento no suma en los reportes de pérdidas '
+                  '(se usa al "poner pérdidas en cero" tras la carga inicial). '
+                  'El historial/kardex de stock no se modifica.'
+    )
     
     class Meta:
         verbose_name = 'Movimiento de Stock'

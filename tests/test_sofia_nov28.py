@@ -59,3 +59,58 @@ class SofiaPedidosTests(TestCase):
         self.assertTrue(item)
         self.assertEqual(item[0]['stock'], 10.0)
         self.assertTrue(item[0]['is_granel'])
+
+
+class PerdidasEnCeroTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from stocks.models import StockMovement
+        g, _ = Group.objects.get_or_create(name='Admin')
+        cls.admin = User.objects.create_user('sofi2', password='x')
+        cls.admin.groups.add(g)
+        cg, _ = Group.objects.get_or_create(name='Cashier')
+        cls.cajera = User.objects.create_user('caj', password='x')
+        cls.cajera.groups.add(cg)
+        cls.p = Product.objects.create(name='Queso', sku='Q1', cost_price=Decimal('100'),
+                                       sale_price=Decimal('200'), current_stock=Decimal('5'))
+        for ref in ('Robo / Pérdida', 'Corrección de Error'):
+            StockMovement.objects.create(product=cls.p, movement_type='adjustment_out',
+                                         quantity=Decimal('-3'), unit_cost=Decimal('100'), reference=ref)
+
+    def _perdidas(self, c):
+        return c.get(reverse('accounts:dashboard')).context['losses_total_amount']
+
+    def test_reset_pone_en_cero_sin_tocar_stock_ni_historial(self):
+        from stocks.models import StockMovement
+        c = Client(); c.login(username='sofi2', password='x')
+        self.assertEqual(self._perdidas(c), Decimal('600'))
+        r = c.post(reverse('accounts:reset_losses'))
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(self._perdidas(c), Decimal('0'))
+        self.assertEqual(StockMovement.objects.count(), 2)
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.current_stock, Decimal('5'))
+        # una pérdida nueva SÍ vuelve a contar
+        StockMovement.objects.create(product=self.p, movement_type='adjustment_out',
+                                     quantity=Decimal('-1'), unit_cost=Decimal('100'), reference='Merma')
+        self.assertEqual(self._perdidas(c), Decimal('100'))
+
+    def test_balance_no_cuenta_lo_excluido(self):
+        c = Client(); c.login(username='sofi2', password='x')
+        before = c.get(reverse('sales:balance_consolidado')).context['total_losses']
+        self.assertEqual(before, Decimal('300'))
+        c.post(reverse('accounts:reset_losses'))
+        self.assertEqual(c.get(reverse('sales:balance_consolidado')).context['total_losses'], Decimal('0'))
+
+    def test_solo_admin_y_solo_post(self):
+        c = Client(); c.login(username='caj', password='x')
+        c.post(reverse('accounts:reset_losses'))
+        from stocks.models import StockMovement
+        self.assertFalse(StockMovement.objects.filter(excluida_de_perdidas=True).exists())
+        c2 = Client(); c2.login(username='sofi2', password='x')
+        c2.get(reverse('accounts:reset_losses'))
+        self.assertFalse(StockMovement.objects.filter(excluida_de_perdidas=True).exists())
+
+    def test_boton_visible_para_admin(self):
+        c = Client(); c.login(username='sofi2', password='x')
+        self.assertContains(c.get(reverse('accounts:dashboard')), reverse('accounts:reset_losses'))

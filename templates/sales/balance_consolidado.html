@@ -184,7 +184,13 @@
             <h5 class="mb-0 text-warning-emphasis">
                 <i class="fas fa-triangle-exclamation me-2"></i>Pérdidas de mercadería (restan del neto)
             </h5>
-            <strong class="text-warning-emphasis">− {{ total_losses|currency_ar }}</strong>
+            <div><strong class="text-warning-emphasis">− {{ total_losses|currency_ar }}</strong>
+{% if is_admin %}
+<form method="post" action="{% url 'accounts:reset_losses' %}" class="d-inline ms-2" onsubmit="return confirm('¿Poner las pérdidas en cero? Se dejan de contar las pérdidas cargadas hasta ahora. No cambia el stock ni se borra nada.');">
+  {% csrf_token %}<input type="hidden" name="next" value="{% url 'sales:balance_consolidado' %}">
+  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-eraser me-1"></i>Poner en cero</button>
+</form>
+{% endif %}</div>
         </div>
         <div class="card-body p-0">
             {% if losses_by_reason %}

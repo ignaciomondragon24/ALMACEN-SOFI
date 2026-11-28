@@ -166,6 +166,7 @@ def balance_consolidado(request):
     losses_qs = StockMovement.objects.filter(
         created_at__date__gte=date_from,
         created_at__date__lte=date_to,
+        excluida_de_perdidas=False,
     ).filter(
         Q(movement_type='adjustment_out', reference__in=LOSS_REASONS)
         | Q(movement_type='sale', reference__startswith='Consumo interno ')
