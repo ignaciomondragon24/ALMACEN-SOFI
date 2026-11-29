@@ -1132,3 +1132,49 @@ def api_today_stats(request):
         'by_payment': payments_list,
         'timestamp': timezone.now().isoformat()
     })
+
+
+@login_required
+@group_required(['Admin'])
+def inventory_value_report(request):
+    """Cuánta mercadería hay en total: valor al costo y valor a precio de venta.
+
+    Usa solo productos activos con stock positivo. Los productos por peso guardan el
+    stock en kilos y costo/precio por kilo, así que stock x costo ya da pesos.
+    """
+    from django.db.models import DecimalField, ExpressionWrapper
+
+    money = DecimalField(max_digits=18, decimal_places=2)
+    cost_expr = ExpressionWrapper(F('current_stock') * F('cost_price'), output_field=money)
+    sale_expr = ExpressionWrapper(F('current_stock') * F('sale_price'), output_field=money)
+
+    qs = Product.objects.filter(is_active=True, current_stock__gt=0)
+    totals = qs.aggregate(cost=Sum(cost_expr), sale=Sum(sale_expr), n=Count('id'))
+    total_cost = totals['cost'] or Decimal('0')
+    total_sale = totals['sale'] or Decimal('0')
+
+    by_category = []
+    for row in (qs.values('category__name')
+                  .annotate(cost=Sum(cost_expr), sale=Sum(sale_expr), n=Count('id'))
+                  .order_by('-cost')):
+        cost = row['cost'] or Decimal('0')
+        sale = row['sale'] or Decimal('0')
+        by_category.append({
+            'name': row['category__name'] or 'Sin categoría',
+            'n': row['n'], 'cost': cost, 'sale': sale, 'profit': sale - cost,
+            'pct': (cost / total_cost * 100) if total_cost else Decimal('0'),
+        })
+
+    top_products = (qs.annotate(v_cost=cost_expr, v_sale=sale_expr)
+                      .select_related('category').order_by('-v_cost')[:15])
+
+    context = {
+        'total_cost': total_cost,
+        'total_sale': total_sale,
+        'potential_profit': total_sale - total_cost,
+        'products_count': totals['n'] or 0,
+        'without_cost': qs.filter(cost_price__lte=0).count(),
+        'by_category': by_category,
+        'top_products': top_products,
+    }
+    return render(request, 'sales/inventory_value.html', context)

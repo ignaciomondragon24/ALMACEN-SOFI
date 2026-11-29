@@ -17,6 +17,7 @@ urlpatterns = [
     path('reports/period/', views.period_report, name='period_report'),
     path('reports/products/', views.products_report, name='products_report'),
     path('reports/categories/', views.categories_report, name='categories_report'),
+    path('reports/inventory-value/', views.inventory_value_report, name='inventory_value'),
     path('reports/cashiers/', views.cashiers_report, name='cashiers_report'),
     
     # Export

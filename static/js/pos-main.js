@@ -845,7 +845,12 @@
                                     ½ kg<br><small style="color:#aaa;">${formatCurrency(calcTotal(500))}</small>
                                 </button>
                             </div>` : ''}
-                            <label class="form-label" style="color:#aaa;font-size:0.82rem;">Peso en gramos</label>
+                            ${isGranel ? `
+                            <div class="btn-group w-100 mb-2" role="group" id="bulk-mode-toggle">
+                                <button type="button" class="btn btn-sm btn-outline-info" data-mode="amount"><i class="fas fa-dollar-sign me-1"></i>Por precio ($)</button>
+                                <button type="button" class="btn btn-sm btn-outline-info" data-mode="grams"><i class="fas fa-weight-hanging me-1"></i>Por gramos</button>
+                            </div>` : ''}
+                            <label class="form-label" id="bulk-input-label" style="color:#aaa;font-size:0.82rem;">Peso en gramos</label>
                             <input type="number"
                                    class="form-control form-control-lg text-center"
                                    id="bulk-quantity-input"
@@ -882,12 +887,83 @@
         const breakdown = document.getElementById('bulk-price-breakdown');
         const confirmBtn = document.getElementById('confirm-bulk-quantity');
 
+        // ── Modo "por precio": Sofia escribe cuánto cobrar y el sistema calcula los gramos ──
+        let mode = 'grams';
+        if (isGranel) {
+            try { mode = localStorage.getItem('pos_granel_mode') === 'grams' ? 'grams' : 'amount'; } catch (e) { mode = 'amount'; }
+        }
+        const labelEl = document.getElementById('bulk-input-label');
+        const hintEl = document.createElement('div');
+        hintEl.id = 'bulk-grams-hint';
+        hintEl.className = 'text-center mt-1';
+        hintEl.style.cssText = 'color:#00d2d3;font-weight:600;min-height:1.3em;';
+        input.insertAdjacentElement('afterend', hintEl);
+
+        // Inversa de calcTotal: dado un monto, cuántos gramos corresponden. calcTotal es lineal por
+        // tramos (<250g, 250-500g, >=500g) con una tarifa por gramo en cada uno.
+        function gramsForAmount(amount) {
+            if (!(amount > 0)) return 0;
+            const segs = [
+                { lo: 0.001, hi: 250, rate: calcTotal(100) / 100 },
+                { lo: 250, hi: 500, rate: calcTotal(250) / 250 },
+                { lo: 500, hi: Infinity, rate: calcTotal(500) / 500 },
+            ];
+            let best = 0;
+            segs.forEach(sg => {
+                if (!(sg.rate > 0)) return;
+                const g = amount / sg.rate;
+                if (g >= sg.lo && g < sg.hi && g > best) best = g;
+            });
+            if (best === 0) {
+                // El monto cae en un "salto" de precio entre tramos: darle lo máximo que alcanza.
+                segs.forEach(sg => {
+                    if (!(sg.rate > 0)) return;
+                    let g = Math.min(Math.max(amount / sg.rate, sg.lo), isFinite(sg.hi) ? sg.hi - 0.001 : sg.lo);
+                    if (calcTotal(g) <= amount + 0.005 && g > best) best = g;
+                });
+            }
+            return Math.round(best * 1000) / 1000;
+        }
+        function currentGrams() {
+            const v = parseFloat(input.value) || 0;
+            return (isGranel && mode === 'amount') ? gramsForAmount(v) : v;
+        }
+        function fmtGrams(g) {
+            return g.toLocaleString('es-AR', { maximumFractionDigits: 3 });
+        }
+        function applyMode(newMode, keepValue) {
+            const prevGrams = currentGrams();
+            mode = newMode;
+            try { localStorage.setItem('pos_granel_mode', mode); } catch (e) {}
+            document.querySelectorAll('#bulk-mode-toggle button').forEach(b =>
+                b.classList.toggle('active', b.dataset.mode === mode));
+            if (mode === 'amount') {
+                labelEl.textContent = 'Precio a cobrar ($)';
+                input.step = '1'; input.min = '1';
+                input.value = keepValue && prevGrams > 0 ? String(Math.round(calcTotal(prevGrams))) : '';
+                input.placeholder = 'Ej: 3500';
+            } else {
+                labelEl.textContent = 'Peso en gramos';
+                input.step = stepVal; input.min = minVal;
+                input.value = keepValue && prevGrams > 0 ? String(Math.round(prevGrams)) : defaultVal;
+                input.placeholder = '';
+            }
+            updatePreview();
+            input.focus(); input.select();
+        }
+
         function updatePreview() {
-            const qty = parseFloat(input.value) || 0;
-            preview.textContent = formatCurrency(calcTotal(qty));
+            const qty = currentGrams();
+            hintEl.textContent = (isGranel && mode === 'amount' && qty > 0) ? `= ${fmtGrams(qty)} g` : '';
+            const shownTotal = (isGranel && mode === 'amount') ? (parseFloat(input.value) || 0) : calcTotal(qty);
+            preview.textContent = formatCurrency(shownTotal);
             if (breakdown) breakdown.innerHTML = priceBreakdown(qty);
             // Validar stock para granel (con stock 0 tampoco se puede agregar)
-            if (isGranel && qty > stockGrams) {
+            if (isGranel && mode === 'amount' && qty <= 0) {
+                confirmBtn.disabled = true;
+                confirmBtn.title = 'Ingresá el precio';
+                input.style.borderColor = 'rgba(195, 50, 135,0.3)';
+            } else if (isGranel && qty > stockGrams) {
                 confirmBtn.disabled = true;
                 confirmBtn.title = 'Excede el stock disponible';
                 input.style.borderColor = '#ff6b6b';
@@ -899,11 +975,18 @@
         }
 
         input.addEventListener('input', updatePreview);
-        updatePreview();
+        if (isGranel) {
+            document.querySelectorAll('#bulk-mode-toggle button').forEach(b =>
+                b.addEventListener('click', () => applyMode(b.dataset.mode, true)));
+            applyMode(mode, false);
+        } else {
+            updatePreview();
+        }
 
-        // Quick gram buttons
+        // Quick gram buttons (siempre cargan gramos: pasan al modo "por gramos")
         document.querySelectorAll('.granel-quick-gram').forEach(btn => {
             btn.addEventListener('click', () => {
+                if (isGranel && mode !== 'grams') applyMode('grams', false);
                 input.value = btn.dataset.grams;
                 updatePreview();
                 input.focus();
@@ -911,7 +994,7 @@
         });
 
         confirmBtn.addEventListener('click', () => {
-            const qty = parseFloat(input.value) || 0;
+            const qty = currentGrams();
             if (qty > 0) {
                 // For granel: pass price per gram so backend calculates unit_price * quantity correctly
                 const priceOverride = isGranel ? (calcTotal(qty) / qty) : null;

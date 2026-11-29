@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load currency_filters %}
+
+{% block title %}Valor de la Mercadería{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h1 class="h3 mb-0"><i class="fas fa-boxes-stacked me-2"></i>Valor de la Mercadería</h1>
+        <p class="text-muted mb-0">Cuánta plata hay en mercadería hoy ({{ products_count }} productos con stock).</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 border-primary border-opacity-50">
+                <div class="card-body">
+                    <div class="text-uppercase small text-muted mb-1">Total a precio de costo</div>
+                    <div class="display-6 fw-bold text-primary" id="total-costo">{{ total_cost|currency_ar }}</div>
+                    <small class="text-muted">Lo que costó toda la mercadería que tenés</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 border-success border-opacity-50">
+                <div class="card-body">
+                    <div class="text-uppercase small text-muted mb-1">Total a precio de venta</div>
+                    <div class="display-6 fw-bold text-success" id="total-venta">{{ total_sale|currency_ar }}</div>
+                    <small class="text-muted">Lo que sacarías si vendés todo a precio de lista</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-uppercase small text-muted mb-1">Ganancia posible</div>
+                    <div class="display-6 fw-bold" id="total-ganancia">{{ potential_profit|currency_ar }}</div>
+                    <small class="text-muted">Venta menos costo</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if without_cost %}
+    <div class="alert alert-warning">
+        <i class="fas fa-triangle-exclamation me-2"></i>
+        {{ without_cost }} producto{{ without_cost|pluralize }} con stock no tiene{{ without_cost|pluralize:",n" }} costo cargado, así que el total a costo puede ser mayor.
+    </div>
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-header"><strong>Por categoría</strong></div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light small">
+                    <tr><th>Categoría</th><th class="text-end">Productos</th><th class="text-end">A costo</th><th class="text-end">A venta</th><th class="text-end">Ganancia posible</th><th class="text-end">% del costo</th></tr>
+                </thead>
+                <tbody>
+                {% for c in by_category %}
+                    <tr>
+                        <td>{{ c.name }}</td>
+                        <td class="text-end">{{ c.n }}</td>
+                        <td class="text-end">{{ c.cost|currency_ar }}</td>
+                        <td class="text-end">{{ c.sale|currency_ar }}</td>
+                        <td class="text-end">{{ c.profit|currency_ar }}</td>
+                        <td class="text-end">{{ c.pct|floatformat:1 }}%</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">Todavía no hay mercadería con stock.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><strong>Los 15 productos con más plata parada</strong></div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light small">
+                    <tr><th>Producto</th><th>Categoría</th><th class="text-end">Stock</th><th class="text-end">A costo</th><th class="text-end">A venta</th></tr>
+                </thead>
+                <tbody>
+                {% for p in top_products %}
+                    <tr>
+                        <td>{{ p.name }}</td>
+                        <td>{{ p.category.name|default:"—" }}</td>
+                        <td class="text-end">{{ p.current_stock|floatformat:"-3" }}{% if p.is_granel %} kg{% endif %}</td>
+                        <td class="text-end">{{ p.v_cost|currency_ar }}</td>
+                        <td class="text-end">{{ p.v_sale|currency_ar }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="text-muted small mt-3">Los productos por peso se valúan por kilo (stock en kilos x costo/precio por kilo); no se aplican los precios por tramo (¼, ½).</p>
+</div>
+{% endblock %}

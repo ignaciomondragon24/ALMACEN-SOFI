@@ -258,3 +258,43 @@ class AnularVentaTests(TestCase):
         self._anular(tx)
         r = self._c().get(reverse('pos:api_sales_history'))
         self.assertNotIn(tx.id, [t['id'] for t in r.json()['transactions']])
+
+
+class ValorMercaderiaTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from stocks.models import ProductCategory
+        ag, _ = Group.objects.get_or_create(name='Admin')
+        cg, _ = Group.objects.get_or_create(name='Cashier')
+        cls.admin = User.objects.create_user('sofi5', password='x'); cls.admin.groups.add(ag)
+        cls.caj = User.objects.create_user('caj5', password='x'); cls.caj.groups.add(cg)
+        cat = ProductCategory.objects.create(name='Fiambres')
+        # 10 x 100 costo / 10 x 200 venta
+        Product.objects.create(name='Aceite', sku='A1', category=cat, cost_price=Decimal('100'),
+                               sale_price=Decimal('200'), current_stock=Decimal('10'))
+        # por peso: 2,5 kg x 8000 costo / 2,5 x 12000 venta
+        Product.objects.create(name='Jamon', sku='J1', category=cat, is_granel=True,
+                               cost_price=Decimal('8000'), sale_price=Decimal('12000'),
+                               current_stock=Decimal('2.5'))
+        # no cuentan: sin stock, inactivo, stock negativo
+        Product.objects.create(name='Sin stock', sku='S1', cost_price=Decimal('50'), sale_price=Decimal('90'))
+        Product.objects.create(name='Inactivo', sku='I1', cost_price=Decimal('50'), sale_price=Decimal('90'),
+                               current_stock=Decimal('5'), is_active=False)
+        Product.objects.create(name='Negativo', sku='N1', cost_price=Decimal('50'), sale_price=Decimal('90'),
+                               current_stock=Decimal('-3'))
+
+    def test_totales_costo_y_venta(self):
+        c = Client(); c.login(username='sofi5', password='x')
+        r = c.get(reverse('sales:inventory_value'))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.context['total_cost'], Decimal('21000'))   # 1000 + 20000
+        self.assertEqual(r.context['total_sale'], Decimal('32000'))   # 2000 + 30000
+        self.assertEqual(r.context['potential_profit'], Decimal('11000'))
+        self.assertEqual(r.context['products_count'], 2)
+        self.assertEqual(r.context['by_category'][0]['name'], 'Fiambres')
+
+    def test_solo_admin_y_esta_en_el_menu(self):
+        c = Client(); c.login(username='caj5', password='x')
+        self.assertEqual(c.get(reverse('sales:inventory_value')).status_code, 403)
+        a = Client(); a.login(username='sofi5', password='x')
+        self.assertContains(a.get(reverse('accounts:dashboard')), reverse('sales:inventory_value'))
