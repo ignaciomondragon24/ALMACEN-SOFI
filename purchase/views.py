@@ -110,11 +110,19 @@ def supplier_products(request, pk):
         selected_ids = {int(v) for v in request.POST.getlist('selected') if v.isdigit()}
         existing = {link.product_id: link for link in supplier.supplier_products.all()}
         added = removed = 0
+        # Productos que estaban tildados cuando se abrió la página. Solo se quitan los que
+        # ella destildó: así una página vieja (otra pestaña, el navegador que restaura
+        # tildes) no borra productos que se agregaron después.
+        initial_ids = None
+        if request.POST.get('loaded') == '1':
+            initial_ids = {int(v) for v in request.POST.getlist('initial') if v.isdigit()}
 
         with transaction.atomic():
             for product in products:
                 link = existing.get(product.pk)
                 if product.pk not in selected_ids:
+                    if initial_ids is not None and product.pk not in initial_ids:
+                        continue
                     if link:
                         link.delete()
                         removed += 1

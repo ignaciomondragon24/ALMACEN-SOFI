@@ -37,6 +37,8 @@
 
     <form method="post" id="checklist-form">
         {% csrf_token %}
+        <input type="hidden" name="loaded" value="1">
+        {% for r in rows %}{% if r.checked %}<input type="hidden" name="initial" value="{{ r.product.pk }}">{% endif %}{% endfor %}
         <div class="card">
             <div class="card-header">
                 <div class="row g-2 align-items-center">
@@ -72,7 +74,7 @@
                             {% for r in rows %}
                             <tr class="fila" data-name="{{ r.product.name|lower }} {{ r.product.barcode|default:'' }}" data-cat="{{ r.product.category.name|default:''|lower }}">
                                 <td class="text-center">
-                                    <input type="checkbox" class="form-check-input chk" name="selected" value="{{ r.product.pk }}" id="p{{ r.product.pk }}" {% if r.checked %}checked{% endif %}>
+                                    <input type="checkbox" class="form-check-input chk" name="selected" value="{{ r.product.pk }}" id="p{{ r.product.pk }}" autocomplete="off" {% if r.checked %}checked{% endif %}>
                                 </td>
                                 <td>
                                     <label for="p{{ r.product.pk }}" class="mb-0 w-100" style="cursor: pointer;">

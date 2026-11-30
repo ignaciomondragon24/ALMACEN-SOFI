@@ -74,3 +74,22 @@ class SupplierChecklistTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(
             SupplierProduct.objects.get(product=self.arroz).cost_price, Decimal('900'))
+
+    def test_pagina_vieja_no_borra_lo_agregado_despues(self):
+        """Una página abierta antes de que se agregara Yerba no debe borrarla al guardar."""
+        SupplierProduct.objects.create(
+            supplier=self.supplier, product=self.yerba, cost_price=Decimal('1900'))
+        # La página vieja solo conocía Arroz como tildado y ahora se agrega Fideos.
+        self.client.post(self.url, {
+            'loaded': '1', 'initial': [self.arroz.pk],
+            'selected': [self.arroz.pk, self.fideos.pk]})
+        self.assertTrue(SupplierProduct.objects.filter(product=self.yerba).exists())
+        self.assertTrue(SupplierProduct.objects.filter(product=self.fideos).exists())
+
+    def test_destildar_con_pagina_actual_si_quita(self):
+        SupplierProduct.objects.create(
+            supplier=self.supplier, product=self.yerba, cost_price=Decimal('1900'))
+        self.client.post(self.url, {
+            'loaded': '1', 'initial': [self.yerba.pk], 'selected': [self.arroz.pk]})
+        self.assertFalse(SupplierProduct.objects.filter(product=self.yerba).exists())
+        self.assertTrue(SupplierProduct.objects.filter(product=self.arroz).exists())
