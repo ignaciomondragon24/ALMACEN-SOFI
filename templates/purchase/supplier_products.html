@@ -103,7 +103,10 @@
                 </div>
             </div>
             <div class="card-footer d-flex justify-content-between align-items-center">
-                <span><strong id="contador">{{ selected_count }}</strong> productos marcados</span>
+                <span>
+                    <strong id="contador">{{ selected_count }}</strong> productos marcados
+                    <span id="cambios" class="badge bg-warning text-dark ms-2" style="display:none;"></span>
+                </span>
                 <button type="submit" class="btn btn-success">
                     <i class="fas fa-save me-1"></i>Guardar
                 </button>
@@ -141,12 +144,29 @@
         vacio.style.display = visibles ? 'none' : '';
     }
 
+    const iniciales = new Set(Array.from(document.querySelectorAll('input[name="initial"]')).map(function (i) { return i.value; }));
+    const cambios = document.getElementById('cambios');
+    function actualizarCambios() {
+        let agregar = 0, quitar = 0;
+        document.querySelectorAll('.chk').forEach(function (c) {
+            const estaba = iniciales.has(c.value);
+            if (c.checked && !estaba) agregar++;
+            if (!c.checked && estaba) quitar++;
+        });
+        const partes = [];
+        if (agregar) partes.push('+' + agregar + ' por agregar');
+        if (quitar) partes.push('-' + quitar + ' por quitar');
+        cambios.textContent = partes.length ? partes.join(' · ') + ' (falta Guardar)' : '';
+        cambios.style.display = partes.length ? '' : 'none';
+    }
+
     filas.forEach(function (f) {
         const chk = f.querySelector('.chk');
         const cost = f.querySelector('.cost');
         chk.addEventListener('change', function () {
             cost.disabled = !chk.checked;
             contador.textContent = document.querySelectorAll('.chk:checked').length;
+            actualizarCambios();
             if (soloMarcados.checked) filtrar();
         });
     });
@@ -158,9 +178,12 @@
         e.preventDefault();
         const visibles = filas.filter(function (f) { return f.style.display !== 'none'; });
         if (visibles.length === 1) {
+            // Enter solo TILDA (nunca destilda): si ya estaba tildado con el mouse, no lo deshace.
             const chk = visibles[0].querySelector('.chk');
-            chk.checked = !chk.checked;
-            chk.dispatchEvent(new Event('change'));
+            if (!chk.checked) {
+                chk.checked = true;
+                chk.dispatchEvent(new Event('change'));
+            }
             buscar.select();
         }
     });

@@ -110,6 +110,7 @@ def supplier_products(request, pk):
         selected_ids = {int(v) for v in request.POST.getlist('selected') if v.isdigit()}
         existing = {link.product_id: link for link in supplier.supplier_products.all()}
         added = removed = 0
+        added_names = []
         # Productos que estaban tildados cuando se abrió la página. Solo se quitan los que
         # ella destildó: así una página vieja (otra pestaña, el navegador que restaura
         # tildes) no borra productos que se agregaron después.
@@ -146,11 +147,15 @@ def supplier_products(request, pk):
                         cost_price=cost if cost is not None else (product.cost_price or product.purchase_price),
                     )
                     added += 1
+                    added_names.append(product.name)
 
+        detalle = ''
+        if added_names:
+            detalle = ' Agregados: ' + ', '.join(added_names[:5]) + ('…' if len(added_names) > 5 else '') + '.'
         messages.success(
             request,
             f'Catálogo de {supplier.name} guardado: {len(selected_ids)} productos'
-            f' ({added} agregados, {removed} quitados).'
+            f' ({added} agregados, {removed} quitados).' + detalle
         )
         return redirect('purchase:supplier_products', pk=supplier.pk)
 
