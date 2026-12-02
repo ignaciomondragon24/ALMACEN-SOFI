@@ -38,7 +38,7 @@
     <form method="post" id="checklist-form">
         {% csrf_token %}
         <input type="hidden" name="loaded" value="1">
-        {% for r in rows %}{% if r.checked %}<input type="hidden" name="initial" value="{{ r.product.pk }}">{% endif %}{% endfor %}
+        {% for r in rows %}{% if r.checked %}<input type="hidden" name="initial" value="{{ r.product.pk|stringformat:'d' }}">{% endif %}{% endfor %}
         <div class="card">
             <div class="card-header">
                 <div class="row g-2 align-items-center">
@@ -74,10 +74,10 @@
                             {% for r in rows %}
                             <tr class="fila" data-name="{{ r.product.name|lower }} {{ r.product.barcode|default:'' }}" data-cat="{{ r.product.category.name|default:''|lower }}">
                                 <td class="text-center">
-                                    <input type="checkbox" class="form-check-input chk" name="selected" value="{{ r.product.pk }}" id="p{{ r.product.pk }}" autocomplete="off" {% if r.checked %}checked{% endif %}>
+                                    <input type="checkbox" class="form-check-input chk" name="selected" value="{{ r.product.pk|stringformat:'d' }}" id="p{{ r.product.pk|stringformat:'d' }}" autocomplete="off" {% if r.checked %}checked{% endif %}>
                                 </td>
                                 <td>
-                                    <label for="p{{ r.product.pk }}" class="mb-0 w-100" style="cursor: pointer;">
+                                    <label for="p{{ r.product.pk|stringformat:'d' }}" class="mb-0 w-100" style="cursor: pointer;">
                                         <strong>{{ r.product.name }}</strong>
                                         {% if r.inactive %}<span class="badge bg-secondary ms-1">Inactivo</span>{% endif %}
                                         {% if r.product.category %}<br><small class="text-muted">{{ r.product.category.name }}</small>{% endif %}
@@ -89,7 +89,7 @@
                                 <td>
                                     <div class="input-group input-group-sm">
                                         <span class="input-group-text">$</span>
-                                        <input type="number" step="0.01" min="0" class="form-control cost" name="cost_{{ r.product.pk }}" value="{{ r.cost|stringformat:'.2f' }}" {% if not r.checked %}disabled{% endif %}>
+                                        <input type="number" step="0.01" min="0" class="form-control cost" name="cost_{{ r.product.pk|stringformat:'d' }}" value="{{ r.cost|stringformat:'.2f' }}" {% if not r.checked %}disabled{% endif %}>
                                         {% if r.product.is_granel %}<span class="input-group-text">/ kg</span>{% endif %}
                                     </div>
                                 </td>

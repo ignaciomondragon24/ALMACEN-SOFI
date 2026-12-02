@@ -93,3 +93,17 @@ class SupplierChecklistTests(TestCase):
             'loaded': '1', 'initial': [self.yerba.pk], 'selected': [self.arroz.pk]})
         self.assertFalse(SupplierProduct.objects.filter(product=self.yerba).exists())
         self.assertTrue(SupplierProduct.objects.filter(product=self.arroz).exists())
+
+    def test_ids_de_mil_o_mas_se_renderizan_sin_punto_de_miles(self):
+        """Con locale es-AR un pk 1203 salía como '1.203' y el guardado lo ignoraba."""
+        from django.utils import translation
+        from django.test import override_settings
+        Product.objects.create(
+            id=1203, name='Jugo grande', category=self.arroz.category,
+            sale_price=Decimal('500'), cost_price=Decimal('300'))
+        with translation.override('es-ar'), override_settings(USE_THOUSAND_SEPARATOR=True):
+            html = self.client.get(self.url).content.decode()
+        self.assertIn('name="selected" value="1203"', html)
+        self.assertNotIn('1.203', html)
+        self.client.post(self.url, {'loaded': '1', 'selected': [1203]})
+        self.assertTrue(SupplierProduct.objects.filter(product_id=1203).exists())
