@@ -306,7 +306,7 @@
                             <select class="form-select" id="supplierSelect" onchange="toggleNewSupplier()">
                                 <option value="">-- Nuevo proveedor --</option>
                                 {% for s in suppliers %}
-                                <option value="{{ s.id }}">{{ s.name }}</option>
+                                <option value="{{ s.id|stringformat:'d' }}">{{ s.name }}</option>
                                 {% endfor %}
                             </select>
                             <input type="text" class="form-control mt-2" id="supplierName" placeholder="Nombre del proveedor">
@@ -489,7 +489,7 @@
                     <select class="form-select" id="cpCategory">
                         <option value="">-- Sin categoría --</option>
                         {% for cat in categories %}
-                        <option value="{{ cat.id }}" data-margin="{{ cat.default_margin_percent }}">{{ cat.name }}</option>
+                        <option value="{{ cat.id|stringformat:'d' }}" data-margin="{{ cat.default_margin_percent }}">{{ cat.name }}</option>
                         {% endfor %}
                     </select>
                 </div>

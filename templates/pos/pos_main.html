@@ -631,7 +631,7 @@
                     <button type="button"
                             class="quick-btn"
                             tabindex="-1"
-                            data-product-id="{{ button.product.id }}"
+                            data-product-id="{{ button.product.id|stringformat:'d' }}"
                             data-is-granel="{{ button.product.is_granel|yesno:'true,false' }}"
                             data-is-bulk="{{ button.product.is_bulk|yesno:'true,false' }}"
                             data-unit-price="{{ button.product.sale_price|unlocalize }}"
@@ -871,12 +871,12 @@
                             <div class="form-check mb-2">
                                 <input type="checkbox"
                                        class="form-check-input payment-method-check"
-                                       id="payment-{{ method.id }}"
-                                       data-method-id="{{ method.id }}"
+                                       id="payment-{{ method.id|stringformat:'d' }}"
+                                       data-method-id="{{ method.id|stringformat:'d' }}"
                                        data-method-name="{{ method.name }}"
                                        data-method-code="{{ method.code }}"
                                        style="background-color:#2a2a4e;border-color:#444;">
-                                <label class="form-check-label" for="payment-{{ method.id }}">
+                                <label class="form-check-label" for="payment-{{ method.id|stringformat:'d' }}">
                                     <i class="{{ method.icon }} me-1" style="color:#00d2d3;"></i>{{ method.name }}
                                 </label>
                             </div>
@@ -1109,13 +1109,13 @@
                                 <input type="radio"
                                        class="form-check-input cost-payment-method-check"
                                        name="cost-payment-method"
-                                       id="cost-payment-{{ method.id }}"
-                                       data-method-id="{{ method.id }}"
+                                       id="cost-payment-{{ method.id|stringformat:'d' }}"
+                                       data-method-id="{{ method.id|stringformat:'d' }}"
                                        data-method-name="{{ method.name }}"
                                        data-method-code="{{ method.code }}"
                                        {% if method.code == 'cash' %}checked{% endif %}
                                        style="background-color:#2a2a4e;border-color:#444;">
-                                <label class="form-check-label" for="cost-payment-{{ method.id }}">
+                                <label class="form-check-label" for="cost-payment-{{ method.id|stringformat:'d' }}">
                                     <i class="{{ method.icon }} me-1" style="color:#6ea8fe;"></i>{{ method.name }}
                                 </label>
                             </div>
@@ -1283,7 +1283,7 @@
                                 <option value="">Sin categoría</option>
                                 {% localize off %}
                                 {% for cat in categories %}
-                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                <option value="{{ cat.id|stringformat:'d' }}">{{ cat.name }}</option>
                                 {% endfor %}
                                 {% endlocalize %}
                             </select>
@@ -1325,7 +1325,7 @@
 {% localize off %}
 <script>
     // Transaction ID
-    const TRANSACTION_ID = {{ transaction.id }};
+    const TRANSACTION_ID = {{ transaction.id|stringformat:'d' }};
 
     // API URLs
     const API_URLS = {
@@ -1333,15 +1333,15 @@
         addToCart: '{% url "pos:api_cart_add" %}',
         updateCart: '/pos/api/cart/item/',
         removeFromCart: '/pos/api/cart/item/',
-        clearCart: '/pos/api/cart/{{ transaction.id }}/clear/',
-        getCart: '/pos/api/transaction/{{ transaction.id }}/',
+        clearCart: '/pos/api/cart/{{ transaction.id|stringformat:'d' }}/clear/',
+        getCart: '/pos/api/transaction/{{ transaction.id|stringformat:'d' }}/',
         checkout: '{% url "pos:api_checkout" %}',
         fiadoCustomers: '{% url "fiado:api_customers" %}',
         fiadoCustomerCreate: '{% url "fiado:api_customer_create" %}',
         fiadoChargeSale: '{% url "fiado:api_charge_sale" %}',
         costSale: '{% url "pos:api_checkout_cost_sale" %}',
         internalConsumption: '{% url "pos:api_checkout_internal_consumption" %}',
-        calculateCost: '/pos/api/transaction/{{ transaction.id }}/cost-total/',
+        calculateCost: '/pos/api/transaction/{{ transaction.id|stringformat:'d' }}/cost-total/',
         keyboardShortcuts: '{% url "pos:api_keyboard_shortcuts" %}',
         updateShortcut: '{% url "pos:api_update_keyboard_shortcut" %}',
         salesHistory: '{% url "pos:api_sales_history" %}',
@@ -1369,7 +1369,7 @@
     const MP_INTEGRACION = {{ mp_integracion|yesno:'true,false' }};
     const PAYMENT_METHODS = [
         {% for method in payment_methods %}
-        { id: {{ method.id }}, name: "{{ method.name|escapejs }}", code: "{{ method.code }}", icon: "{{ method.icon }}" },
+        { id: {{ method.id|stringformat:'d' }}, name: "{{ method.name|escapejs }}", code: "{{ method.code }}", icon: "{{ method.icon }}" },
         {% endfor %}
     ];
 </script>

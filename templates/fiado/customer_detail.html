@@ -57,7 +57,7 @@
                         <div class="mb-2">
                             <select name="method_id" class="form-select" required id="fiado-pay-method">
                                 {% for m in payment_methods %}
-                                <option value="{{ m.id }}">{{ m.name }}</option>
+                                <option value="{{ m.id|stringformat:'d' }}">{{ m.name }}</option>
                                 {% endfor %}
                             </select>
                         </div>

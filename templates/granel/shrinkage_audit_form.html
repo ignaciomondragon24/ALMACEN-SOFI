@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load l10n %}
 
 {% block title %}Auditoria de Merma{% endblock %}
 
@@ -33,7 +34,7 @@
                         <select id="audit-granel" class="form-select">
                             <option value="">-- Seleccionar --</option>
                             {% for g in granel_products %}
-                            <option value="{{ g.pk }}" data-stock="{{ g.current_stock }}">
+                            <option value="{{ g.pk|stringformat:'d' }}" data-stock="{{ g.current_stock|unlocalize }}">
                                 {{ g.name }} — Stock teorico: {{ g.current_stock|floatformat:0 }}g
                             </option>
                             {% endfor %}

@@ -169,7 +169,7 @@
                         <hr>
                         <div class="d-flex gap-2">
                             <button class="btn btn-outline-primary btn-sm flex-grow-1" 
-                                    onclick="editPackaging('unit', {{ unit_pkg.id }})">
+                                    onclick="editPackaging('unit', {{ unit_pkg.id|stringformat:'d' }})">
                                 <i class="fas fa-edit me-1"></i>Editar
                             </button>
                             <a href="{% url 'stocks:packaging_delete' unit_pkg.id %}" 
@@ -220,7 +220,7 @@
                         <hr>
                         <div class="d-flex gap-2">
                             <button class="btn btn-outline-primary btn-sm flex-grow-1" 
-                                    onclick="editPackaging('display', {{ display_pkg.id }})">
+                                    onclick="editPackaging('display', {{ display_pkg.id|stringformat:'d' }})">
                                 <i class="fas fa-edit me-1"></i>Editar
                             </button>
                             <a href="{% url 'stocks:packaging_delete' display_pkg.id %}" 
@@ -281,7 +281,7 @@
                         <hr>
                         <div class="d-flex gap-2">
                             <button class="btn btn-outline-primary btn-sm flex-grow-1" 
-                                    onclick="editPackaging('bulk', {{ bulk_pkg.id }})">
+                                    onclick="editPackaging('bulk', {{ bulk_pkg.id|stringformat:'d' }})">
                                 <i class="fas fa-edit me-1"></i>Editar
                             </button>
                             <a href="{% url 'stocks:packaging_delete' bulk_pkg.id %}" 

@@ -180,7 +180,7 @@
                                     <div class="input-group">
                                         <span class="input-group-text">$</span>
                                         <input type="number" class="form-control" name="nx_fixed_price"
-                                               value="{{ form.final_price.value|default:'' }}" step="1" min="1">
+                                               value="{{ form.final_price.value|default:''|unlocalize }}" step="1" min="1">
                                     </div>
                                     <small class="text-muted">Ej: 500 para "2 por $500"</small>
                                 </div>
@@ -194,7 +194,7 @@
                                     <label class="form-label">Descuento 2da Unidad (%)</label>
                                     <div class="input-group">
                                         <input type="number" class="form-control" name="second_unit_discount"
-                                               value="{{ form.second_unit_discount.value|default:50 }}" min="1" max="100" step="1">
+                                               value="{{ form.second_unit_discount.value|default:50|unlocalize }}" min="1" max="100" step="1">
                                         <span class="input-group-text">%</span>
                                     </div>
                                     <small class="text-muted">Ej: 50 para "2da al 50%"</small>
@@ -214,7 +214,7 @@
                                     <label class="form-label">Descuento (%)</label>
                                     <div class="input-group">
                                         <input type="number" class="form-control" name="discount_percent"
-                                               value="{{ form.discount_percent.value|default:10 }}" min="1" max="100" step="0.01">
+                                               value="{{ form.discount_percent.value|default:10|unlocalize }}" min="1" max="100" step="0.01">
                                         <span class="input-group-text">%</span>
                                     </div>
                                 </div>
@@ -229,7 +229,7 @@
                                     <div class="input-group">
                                         <span class="input-group-text">$</span>
                                         <input type="number" class="form-control" name="combo_price"
-                                               value="{{ form.final_price.value|default:'' }}" step="0.01" min="0">
+                                               value="{{ form.final_price.value|default:''|unlocalize }}" step="0.01" min="0">
                                     </div>
                                 </div>
                             </div>
@@ -242,7 +242,7 @@
                                     <label class="form-label">Descuento (%)</label>
                                     <div class="input-group">
                                         <input type="number" class="form-control" name="discount_percent_simple"
-                                               value="{{ form.discount_percent.value|default:10 }}" min="1" max="100" step="0.01">
+                                               value="{{ form.discount_percent.value|default:10|unlocalize }}" min="1" max="100" step="0.01">
                                         <span class="input-group-text">%</span>
                                     </div>
                                 </div>
@@ -276,16 +276,16 @@
                                     <label class="form-label">Productos del Grupo A</label>
                                     <div id="selectedProductsA" class="border rounded p-2" style="min-height: 60px;">
                                         {% for product in selected_products_a %}
-                                        <span class="badge bg-primary me-2 mb-1 existing-product-a" data-id="{{ product.pk }}">
+                                        <span class="badge bg-primary me-2 mb-1 existing-product-a" data-id="{{ product.pk|stringformat:'d' }}">
                                             {{ product.name }}
-                                            <button type="button" class="btn-close btn-close-white ms-1" aria-label="Quitar" onclick="removeProductA({{ product.pk }})"></button>
+                                            <button type="button" class="btn-close btn-close-white ms-1" aria-label="Quitar" onclick="removeProductA({{ product.pk|stringformat:'d' }})"></button>
                                         </span>
                                         {% empty %}
                                         <p class="text-muted mb-0 small" id="noProductsMessageA">No hay productos seleccionados</p>
                                         {% endfor %}
                                     </div>
                                     <input type="hidden" name="products_a" id="selectedProductIdsA"
-                                           value="{% for p in selected_products_a %}{{ p.pk }}{% if not forloop.last %},{% endif %}{% endfor %}">
+                                           value="{% for p in selected_products_a %}{{ p.pk|stringformat:'d' }}{% if not forloop.last %},{% endif %}{% endfor %}">
                                 </div>
                             </div>
 
@@ -308,16 +308,16 @@
                                     <label class="form-label">Productos del Grupo B</label>
                                     <div id="selectedProductsB" class="border rounded p-2" style="min-height: 60px;">
                                         {% for product in selected_products_b %}
-                                        <span class="badge bg-success me-2 mb-1 existing-product-b" data-id="{{ product.pk }}">
+                                        <span class="badge bg-success me-2 mb-1 existing-product-b" data-id="{{ product.pk|stringformat:'d' }}">
                                             {{ product.name }}
-                                            <button type="button" class="btn-close btn-close-white ms-1" aria-label="Quitar" onclick="removeProductB({{ product.pk }})"></button>
+                                            <button type="button" class="btn-close btn-close-white ms-1" aria-label="Quitar" onclick="removeProductB({{ product.pk|stringformat:'d' }})"></button>
                                         </span>
                                         {% empty %}
                                         <p class="text-muted mb-0 small" id="noProductsMessageB">No hay productos seleccionados</p>
                                         {% endfor %}
                                     </div>
                                     <input type="hidden" name="products_b" id="selectedProductIdsB"
-                                           value="{% for p in selected_products_b %}{{ p.pk }}{% if not forloop.last %},{% endif %}{% endfor %}">
+                                           value="{% for p in selected_products_b %}{{ p.pk|stringformat:'d' }}{% if not forloop.last %},{% endif %}{% endfor %}">
                                 </div>
                             </div>
 
@@ -328,7 +328,7 @@
                                     <div class="input-group">
                                         <span class="input-group-text">$</span>
                                         <input type="number" class="form-control" name="subgroup_combo_price"
-                                               value="{{ form.final_price.value|default:'' }}" step="1" min="1">
+                                               value="{{ form.final_price.value|default:''|unlocalize }}" step="1" min="1">
                                     </div>
                                     <small class="text-muted">Precio total del combo (Grupo A + Grupo B)</small>
                                 </div>
@@ -359,16 +359,16 @@
                             {% with prods=selected_products|default_if_none:"" %}
                             {% if prods %}
                                 {% for product in prods %}
-                                <span class="badge bg-primary me-2 mb-2 existing-product" data-id="{{ product.pk }}">
+                                <span class="badge bg-primary me-2 mb-2 existing-product" data-id="{{ product.pk|stringformat:'d' }}">
                                     {{ product.name }}
-                                    <button type="button" class="btn-close btn-close-white ms-1" aria-label="Quitar" onclick="removeProduct({{ product.pk }})"></button>
+                                    <button type="button" class="btn-close btn-close-white ms-1" aria-label="Quitar" onclick="removeProduct({{ product.pk|stringformat:'d' }})"></button>
                                 </span>
                                 {% endfor %}
                             {% elif promotion and promotion.products.exists %}
                                 {% for product in promotion.products.all %}
-                                <span class="badge bg-primary me-2 mb-2 existing-product" data-id="{{ product.pk }}">
+                                <span class="badge bg-primary me-2 mb-2 existing-product" data-id="{{ product.pk|stringformat:'d' }}">
                                     {{ product.name }}
-                                    <button type="button" class="btn-close btn-close-white ms-1" aria-label="Quitar" onclick="removeProduct({{ product.pk }})"></button>
+                                    <button type="button" class="btn-close btn-close-white ms-1" aria-label="Quitar" onclick="removeProduct({{ product.pk|stringformat:'d' }})"></button>
                                 </span>
                                 {% endfor %}
                             {% else %}
@@ -378,7 +378,7 @@
                             {% endlocalize %}
                         </div>
                         {% localize off %}
-                        <input type="hidden" name="products" id="selectedProductIds" value="{% if selected_products %}{% for p in selected_products %}{{ p.pk }}{% if not forloop.last %},{% endif %}{% endfor %}{% elif promotion %}{% for p in promotion.products.all %}{{ p.pk }}{% if not forloop.last %},{% endif %}{% endfor %}{% endif %}">
+                        <input type="hidden" name="products" id="selectedProductIds" value="{% if selected_products %}{% for p in selected_products %}{{ p.pk|stringformat:'d' }}{% if not forloop.last %},{% endif %}{% endfor %}{% elif promotion %}{% for p in promotion.products.all %}{{ p.pk|stringformat:'d' }}{% if not forloop.last %},{% endif %}{% endfor %}{% endif %}">
                         {% endlocalize %}
                     </div>
                 </div>

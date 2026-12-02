@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load l10n %}
 {% load currency_filters %}
 
 {% block title %}{{ title }} - Lo de Josefina{% endblock %}
@@ -21,7 +22,7 @@
                                 <select name="category" class="form-select" required>
                                     <option value="">Seleccione...</option>
                                     {% for cat in form.fields.category.queryset %}
-                                    <option value="{{ cat.pk }}" {% if form.instance.category_id == cat.pk %}selected{% endif %}>
+                                    <option value="{{ cat.pk|stringformat:'d' }}" {% if form.instance.category_id == cat.pk %}selected{% endif %}>
                                         {{ cat.name }}
                                     </option>
                                     {% endfor %}
@@ -45,7 +46,7 @@
                                 <div class="input-group">
                                     <span class="input-group-text">$</span>
                                     <input type="number" name="amount" class="form-control" step="0.01" min="0" 
-                                           value="{{ form.instance.amount|default:'0' }}" required>
+                                           value="{{ form.instance.amount|default:'0'|unlocalize }}" required>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -86,7 +87,7 @@
                             <select name="supplier" class="form-select">
                                 <option value="">Sin proveedor</option>
                                 {% for sup in form.fields.supplier.queryset %}
-                                <option value="{{ sup.pk }}" {% if form.instance.supplier_id == sup.pk %}selected{% endif %}>
+                                <option value="{{ sup.pk|stringformat:'d' }}" {% if form.instance.supplier_id == sup.pk %}selected{% endif %}>
                                     {{ sup.name }}
                                 </option>
                                 {% endfor %}

@@ -25,7 +25,7 @@
                                 <select name="category" class="form-select">
                                     <option value="">Seleccione...</option>
                                     {% for cat in form.fields.category.queryset %}
-                                    <option value="{{ cat.pk }}">{{ cat.name }}</option>
+                                    <option value="{{ cat.pk|stringformat:'d' }}">{{ cat.name }}</option>
                                     {% endfor %}
                                 </select>
                             </div>

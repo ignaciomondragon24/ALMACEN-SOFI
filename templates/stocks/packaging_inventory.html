@@ -18,7 +18,7 @@
                     <select name="category" class="form-select form-select-sm">
                         <option value="">Todas</option>
                         {% for cat in categories %}
-                        <option value="{{ cat.pk }}" {% if current_category == cat.pk|stringformat:'d' %}selected{% endif %}>{{ cat.name }}</option>
+                        <option value="{{ cat.pk|stringformat:'d' }}" {% if current_category == cat.pk|stringformat:'d' %}selected{% endif %}>{{ cat.name }}</option>
                         {% endfor %}
                     </select>
                 </div>

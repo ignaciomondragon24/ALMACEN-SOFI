@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load currency_filters %}
+{% load currency_filters %}{% load l10n %}
 
 {% block title %}Ajustar Stock - {{ product.name }}{% endblock %}
 
@@ -157,7 +157,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const currentStock = {{ product.current_stock }};
+    const currentStock = {{ product.current_stock|stringformat:'.10g' }};
     const quantityInput = document.getElementById('id_new_quantity');
     const previewAlert = document.getElementById('preview-alert');
     const diffValue = document.getElementById('diff-value');

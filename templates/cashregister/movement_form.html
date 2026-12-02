@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load l10n %}
 {% load currency_filters %}
 
 {% block title %}Registrar Movimiento - Lo de Josefina{% endblock %}
@@ -10,7 +11,7 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="{% url 'cashregister:dashboard' %}">Caja</a></li>
-                    <li class="breadcrumb-item"><a href="{% url 'cashregister:shift_detail' shift.pk %}">Turno #{{ shift.pk }}</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'cashregister:shift_detail' shift.pk %}">Turno #{{ shift.pk|stringformat:'d' }}</a></li>
                     <li class="breadcrumb-item active">Movimiento</li>
                 </ol>
             </nav>
@@ -48,7 +49,7 @@
                             <select name="payment_method" id="id_payment_method" class="form-select" required>
                                 <option value="">Seleccione...</option>
                                 {% for method in form.payment_method.field.queryset %}
-                                <option value="{{ method.pk }}" {% if form.payment_method.value|stringformat:'d' == method.pk|stringformat:'d' %}selected{% endif %}>
+                                <option value="{{ method.pk|stringformat:'d' }}" {% if form.payment_method.value|stringformat:'d' == method.pk|stringformat:'d' %}selected{% endif %}>
                                     {{ method.name }}
                                 </option>
                                 {% endfor %}
@@ -65,7 +66,7 @@
                                        class="form-control text-end"
                                        step="0.01" 
                                        min="0.01"
-                                       value="{{ form.amount.value|default:'' }}"
+                                       value="{{ form.amount.value|default:''|unlocalize }}"
                                        required>
                             </div>
                         </div>

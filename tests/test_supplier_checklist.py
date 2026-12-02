@@ -107,3 +107,22 @@ class SupplierChecklistTests(TestCase):
         self.assertNotIn('1.203', html)
         self.client.post(self.url, {'loaded': '1', 'selected': [1203]})
         self.assertTrue(SupplierProduct.objects.filter(product_id=1203).exists())
+
+    def test_pantallas_con_ids_altos_no_usan_punto_de_miles(self):
+        """Promociones, granel y stock: ids >= 1000 no deben salir como 1.203."""
+        from django.utils import translation
+        from django.test import override_settings
+        Product.objects.create(
+            id=1203, name='Jugo grande', category=self.arroz.category,
+            sale_price=Decimal('500'), cost_price=Decimal('300'), current_stock=Decimal('11.47'))
+        urls = [
+            reverse('promotions:promotion_create'),
+            reverse('stocks:inventory_count', args=[1203]),
+        ]
+        with translation.override('es-ar'), override_settings(USE_THOUSAND_SEPARATOR=True):
+            for url in urls:
+                resp = self.client.get(url)
+                self.assertEqual(resp.status_code, 200, url)
+                html = resp.content.decode()
+                self.assertNotIn('1.203', html, url)
+                self.assertNotIn('currentStock = 11,47', html, url)

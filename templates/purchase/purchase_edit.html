@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load l10n %}
 {% load currency_filters %}
 
 {% block title %}Editar {{ purchase.order_number }}{% endblock %}
@@ -42,7 +43,7 @@
                             <label class="form-label">Proveedor</label>
                             <select name="supplier" class="form-select" required>
                                 {% for supplier in form.supplier.field.queryset %}
-                                <option value="{{ supplier.pk }}" {% if purchase.supplier_id == supplier.pk %}selected{% endif %}>
+                                <option value="{{ supplier.pk|stringformat:'d' }}" {% if purchase.supplier_id == supplier.pk %}selected{% endif %}>
                                     {{ supplier.name }}
                                 </option>
                                 {% endfor %}
@@ -93,7 +94,7 @@
                                 <td class="text-end">
                                     <div class="input-group input-group-sm justify-content-end" style="max-width:130px;margin-left:auto;">
                                         <input type="number" name="tax_percent" class="form-control text-end"
-                                               step="0.01" min="0" value="{{ purchase.tax_percent }}">
+                                               step="0.01" min="0" value="{{ purchase.tax_percent|unlocalize }}">
                                         <span class="input-group-text">%</span>
                                     </div>
                                     <small class="text-muted">= {{ purchase.tax|currency }}</small>

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load l10n %}
 {% load currency_filters %}
 
 {% block title %}Abrir Turno - Lo de Josefina{% endblock %}
@@ -22,7 +23,7 @@
                             <select name="cash_register" id="id_cash_register" class="form-select form-select-lg" required>
                                 <option value="">Seleccione una caja...</option>
                                 {% for register in form.cash_register.field.queryset %}
-                                <option value="{{ register.pk }}" {% if register.pk == request.GET.register %}selected{% endif %}>
+                                <option value="{{ register.pk|stringformat:'d' }}" {% if register.pk == request.GET.register %}selected{% endif %}>
                                     {{ register.code }} - {{ register.name }}
                                     {% if not register.is_available %}(En uso){% endif %}
                                 </option>
@@ -46,7 +47,7 @@
                                        class="form-control text-end"
                                        step="0.01" 
                                        min="0" 
-                                       value="{{ form.initial_amount.value|default:'0.00' }}"
+                                       value="{{ form.initial_amount.value|default:'0.00'|unlocalize }}"
                                        placeholder="0,00"
                                        required>
                             </div>

@@ -116,7 +116,7 @@
 {% block extra_js %}
 <script>
     const GENERATE_CONFIG = {
-        templateId: {{ template.pk }},
+        templateId: {{ template.pk|stringformat:'d' }},
         signType: '{{ template.sign_type }}',
         widthMM: {{ template.width_mm }},
         heightMM: {{ template.height_mm }},

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load l10n %}
 
 {% block title %}Abrir Bulto - Caramelera{% endblock %}
 
@@ -34,7 +35,7 @@
                         <select id="granel-select" class="form-select">
                             <option value="">-- Seleccionar --</option>
                             {% for g in granel_products %}
-                            <option value="{{ g.pk }}" data-stock="{{ g.current_stock }}" data-cost="{{ g.weighted_avg_cost_per_gram }}" data-price-weight="{{ g.granel_price_weight_grams }}">
+                            <option value="{{ g.pk|stringformat:'d' }}" data-stock="{{ g.current_stock|unlocalize }}" data-cost="{{ g.weighted_avg_cost_per_gram|unlocalize }}" data-price-weight="{{ g.granel_price_weight_grams|unlocalize }}">
                                 {{ g.name }} (Stock: {{ g.current_stock|floatformat:0 }}g)
                             </option>
                             {% endfor %}
@@ -47,7 +48,7 @@
                         <select id="bulk-select" class="form-select">
                             <option value="">-- Seleccionar --</option>
                             {% for b in bulk_products %}
-                            <option value="{{ b.pk }}" data-weight="{{ b.weight_per_unit_grams }}" data-cost="{{ b.cost_price }}" data-stock="{{ b.current_stock }}">
+                            <option value="{{ b.pk|stringformat:'d' }}" data-weight="{{ b.weight_per_unit_grams|unlocalize }}" data-cost="{{ b.cost_price|unlocalize }}" data-stock="{{ b.current_stock|unlocalize }}">
                                 {{ b.name }} — {{ b.weight_per_unit_grams|floatformat:0 }}g — Stock: {{ b.current_stock|floatformat:0 }} unid — ${{ b.cost_price }}
                             </option>
                             {% endfor %}

@@ -211,7 +211,7 @@
                         </form>
                         {% endif %}
                         <button type="button" class="btn btn-outline-danger btn-sm" 
-                                onclick="confirmDelete({{ promo.pk }}, '{{ promo.name|escapejs }}')">
+                                onclick="confirmDelete({{ promo.pk|stringformat:'d' }}, '{{ promo.name|escapejs }}')">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>

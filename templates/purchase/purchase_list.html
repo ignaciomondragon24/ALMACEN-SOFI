@@ -21,7 +21,7 @@
                     <select name="supplier" class="form-select">
                         <option value="">Todos</option>
                         {% for sup in suppliers %}
-                        <option value="{{ sup.pk }}" {% if sup.pk|stringformat:"s" == supplier %}selected{% endif %}>
+                        <option value="{{ sup.pk|stringformat:'d' }}" {% if sup.pk|stringformat:"s" == supplier %}selected{% endif %}>
                             {{ sup.name }}
                         </option>
                         {% endfor %}

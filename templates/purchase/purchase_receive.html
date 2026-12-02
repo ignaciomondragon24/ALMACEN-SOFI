@@ -60,7 +60,7 @@
                                     <td class="text-end">{{ item.subtotal|currency }}</td>
                                     <td>
                                         <input type="date" class="form-control form-control-sm"
-                                               name="expiration_date_{{ item.id }}">
+                                               name="expiration_date_{{ item.id|stringformat:'d' }}">
                                     </td>
                                 </tr>
                                 {% empty %}

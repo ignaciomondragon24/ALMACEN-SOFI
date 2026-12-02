@@ -61,7 +61,7 @@
                             <a href="{% url 'stocks:category_edit' category.pk %}" class="btn btn-sm btn-outline-primary" title="Editar">
                                 <i class="fas fa-edit"></i>
                             </a>
-                            <a href="{% url 'stocks:product_list' %}?category={{ category.pk }}" class="btn btn-sm btn-outline-secondary" title="Ver productos">
+                            <a href="{% url 'stocks:product_list' %}?category={{ category.pk|stringformat:'d' }}" class="btn btn-sm btn-outline-secondary" title="Ver productos">
                                 <i class="fas fa-box"></i>
                             </a>
                         </div>

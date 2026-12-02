@@ -30,7 +30,7 @@
                     <select name="register" class="form-select">
                         <option value="">Todas las cajas</option>
                         {% for register in registers %}
-                        <option value="{{ register.pk }}" {% if selected_register == register.pk|stringformat:"s" %}selected{% endif %}>
+                        <option value="{{ register.pk|stringformat:'d' }}" {% if selected_register == register.pk|stringformat:"s" %}selected{% endif %}>
                             {{ register.code }} - {{ register.name }}
                         </option>
                         {% endfor %}
@@ -77,7 +77,7 @@
                     <tbody>
                         {% for shift in shifts %}
                         <tr>
-                            <td>{{ shift.pk }}</td>
+                            <td>{{ shift.pk|stringformat:'d' }}</td>
                             <td>
                                 <strong>{{ shift.cash_register.code }}</strong>
                                 <br><small class="text-muted">{{ shift.cash_register.name }}</small>

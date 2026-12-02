@@ -538,7 +538,7 @@
 
 {% block extra_js %}
 <script>
-    let conversationId = {{ conversation.id }};
+    let conversationId = {{ conversation.id|stringformat:'d' }};
     const chatMessages = document.getElementById('chatMessages');
     const messageInput = document.getElementById('messageInput');
     const sendButton = document.getElementById('sendButton');

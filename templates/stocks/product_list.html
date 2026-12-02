@@ -34,7 +34,7 @@
                     <select name="category" class="form-select">
                         <option value="">Todas las categorías</option>
                         {% for cat in categories %}
-                        <option value="{{ cat.id }}" {% if category == cat.id|stringformat:"s" %}selected{% endif %}>
+                        <option value="{{ cat.id|stringformat:'d' }}" {% if category == cat.id|stringformat:"s" %}selected{% endif %}>
                             {{ cat.name }}
                         </option>
                         {% endfor %}

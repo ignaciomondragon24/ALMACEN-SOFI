@@ -31,7 +31,7 @@
             <tbody>
                 {% for batch in batches %}
                 <tr>
-                    <td>{{ batch.pk }}</td>
+                    <td>{{ batch.pk|stringformat:'d' }}</td>
                     <td>{{ batch.name }}</td>
                     <td>
                         <span class="badge bg-info">{{ batch.template.name }}</span>

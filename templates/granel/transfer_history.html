@@ -63,7 +63,7 @@
                             <td class="text-end">${{ t.bulk_cost_per_gram|floatformat:4 }}</td>
                             <td class="text-end">${{ t.granel_weighted_cost_before|floatformat:4 }}</td>
                             <td class="text-end">${{ t.granel_weighted_cost_after|floatformat:4 }}</td>
-                            <td>{% if t.source_batch %}#{{ t.source_batch.pk }}{% else %}-{% endif %}</td>
+                            <td>{% if t.source_batch %}#{{ t.source_batch.pk|stringformat:'d' }}{% else %}-{% endif %}</td>
                             <td>{{ t.transferred_by.get_short_name|default:"-" }}</td>
                         </tr>
                         {% empty %}

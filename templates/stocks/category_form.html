@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load l10n %}
 
 {% block title %}{{ title }}{% endblock %}
 
@@ -56,7 +57,7 @@
                                     <option value="">Sin categoría padre</option>
                                     {% for cat in form.parent.field.queryset %}
                                         {% if cat.pk != category.pk %}
-                                        <option value="{{ cat.pk }}" {% if form.parent.value == cat.pk|stringformat:"s" %}selected{% endif %}>
+                                        <option value="{{ cat.pk|stringformat:'d' }}" {% if form.parent.value == cat.pk|stringformat:"s" %}selected{% endif %}>
                                             {{ cat.name }}
                                         </option>
                                         {% endif %}
@@ -72,7 +73,7 @@
                                            class="form-control" 
                                            id="id_default_margin_percent" 
                                            name="default_margin_percent" 
-                                           value="{{ form.default_margin_percent.value|default:30 }}"
+                                           value="{{ form.default_margin_percent.value|default:30|unlocalize }}"
                                            step="0.01"
                                            min="0">
                                     <span class="input-group-text">%</span>

@@ -221,7 +221,7 @@
                     <select id="tplSize" class="form-select form-select-sm">
                         {% for st, choices in template_choices.items %}
                         {% for t in choices %}
-                        <option value="{{ t.pk }}" data-type="{{ st }}" data-w="{{ t.width_mm }}" data-h="{{ t.height_mm }}">{{ t.name }} ({{ t.size_label }})</option>
+                        <option value="{{ t.pk|stringformat:'d' }}" data-type="{{ st }}" data-w="{{ t.width_mm }}" data-h="{{ t.height_mm }}">{{ t.name }} ({{ t.size_label }})</option>
                         {% endfor %}
                         {% endfor %}
                     </select>
@@ -293,7 +293,7 @@
     {% for st, choices in template_choices.items %}
     TPL_IDS['{{ st }}'] = [
         {% for t in choices %}
-        { id: {{ t.pk }}, name: '{{ t.name|escapejs }}', w: {{ t.width_mm }}, h: {{ t.height_mm }} },
+        { id: {{ t.pk|stringformat:'d' }}, name: '{{ t.name|escapejs }}', w: {{ t.width_mm }}, h: {{ t.height_mm }} },
         {% endfor %}
     ];
     {% endfor %}

@@ -34,7 +34,7 @@
                     <tbody>
                         {% for b in active_batches %}
                         <tr>
-                            <td>{{ b.pk }}</td>
+                            <td>{{ b.pk|stringformat:'d' }}</td>
                             <td>{{ b.purchased_at|date:"d/m/Y" }}</td>
                             <td>{{ b.supplier_name|default:"-" }}</td>
                             <td class="text-end">{{ b.quantity_purchased|floatformat:0 }}</td>
@@ -72,7 +72,7 @@
                     <tbody>
                         {% for b in depleted_batches %}
                         <tr>
-                            <td>{{ b.pk }}</td>
+                            <td>{{ b.pk|stringformat:'d' }}</td>
                             <td>{{ b.purchased_at|date:"d/m/Y" }}</td>
                             <td>{{ b.supplier_name|default:"-" }}</td>
                             <td class="text-end">{{ b.quantity_purchased|floatformat:0 }}</td>

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load currency_filters %}
 
-{% block title %}Turno #{{ shift.pk }} - Lo de Josefina{% endblock %}
+{% block title %}Turno #{{ shift.pk|stringformat:'d' }} - Lo de Josefina{% endblock %}
 
 {% block content %}
 <div class="container-fluid py-4">
@@ -11,7 +11,7 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="{% url 'cashregister:dashboard' %}">Caja</a></li>
-                    <li class="breadcrumb-item active">Turno #{{ shift.pk }}</li>
+                    <li class="breadcrumb-item active">Turno #{{ shift.pk|stringformat:'d' }}</li>
                 </ol>
             </nav>
             <h2>
@@ -377,7 +377,7 @@
 <script>
 // Actualización en tiempo real del turno
 (function() {
-    const shiftId = {{ shift.pk }};
+    const shiftId = {{ shift.pk|stringformat:'d' }};
     const updateInterval = 15000; // 15 segundos
     
     function formatCurrency(amount) {

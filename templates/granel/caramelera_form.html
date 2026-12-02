@@ -68,7 +68,7 @@
                             {% else %}
                             <input type="number" name="costo_kg" id="input-costo-kg" class="form-control text-end"
                                    step="0.01" min="0" placeholder="Lo que te cuesta el kilo"
-                                   value="{{ valores.costo_kg|default:'' }}">
+                                   value="{{ valores.costo_kg|default:''|unlocalize }}">
                             {% endif %}
                         </div>
                         {% if caramelera %}
@@ -92,7 +92,7 @@
                             <span class="input-group-text">$</span>
                             <input type="number" name="precio_kg" id="input-precio-kg" class="form-control text-end"
                                    step="0.01" min="0.01" placeholder="Ej: 12000"
-                                   value="{{ valores.precio_kg|default:'' }}">
+                                   value="{{ valores.precio_kg|default:''|unlocalize }}">
                         </div>
                     </div>
                 </div>
@@ -116,7 +116,7 @@
                         <div class="input-group">
                             <input type="number" name="stock_inicial" id="input-stock" class="form-control text-end"
                                    step="0.001" min="0" placeholder="Ej: 2.5"
-                                   value="{{ valores.stock_inicial|default:'' }}">
+                                   value="{{ valores.stock_inicial|default:''|unlocalize }}">
                             <select name="stock_unidad" class="form-select" style="max-width:90px;">
                                 <option value="kg" {% if valores.stock_unidad != 'g' %}selected{% endif %}>kg</option>
                                 <option value="g" {% if valores.stock_unidad == 'g' %}selected{% endif %}>g</option>
@@ -142,7 +142,7 @@
                         <div class="input-group" style="max-width:260px;">
                             <input type="number" name="stock_minimo_kg" id="input-stock-minimo" class="form-control text-end"
                                    step="0.001" min="0" placeholder="Ej: 2"
-                                   value="{{ valores.stock_minimo_kg|default:'' }}">
+                                   value="{{ valores.stock_minimo_kg|default:''|unlocalize }}">
                             <span class="input-group-text">kg</span>
                         </div>
                         <div class="form-text">
@@ -159,7 +159,7 @@
                             <input type="number" name="precio_cuarto" id="input-precio-cuarto"
                                    class="form-control" step="0.01" min="0"
                                    placeholder="Dejalo vacío si no hacés oferta"
-                                   value="{{ valores.precio_cuarto|default:'' }}">
+                                   value="{{ valores.precio_cuarto|default:''|unlocalize }}">
                         </div>
                         <div class="form-text">
                             Si lo completás, desde 250g en adelante <strong>todo el pedido</strong> se cobra a este precio

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load currency_filters %}
+{% load currency_filters %}{% load l10n %}
 
 {% block title %}Conteo Físico - {{ product.name }}{% endblock %}
 
@@ -139,7 +139,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const currentStock = {{ product.current_stock }};
+    const currentStock = {{ product.current_stock|stringformat:'.10g' }};
     // Los productos por peso van en kilos y aceptan decimales (precisión de balanza);
     // el resto se cuenta en unidades enteras.
     const esPorPeso = {% if product.is_granel %}true{% else %}false{% endif %};
