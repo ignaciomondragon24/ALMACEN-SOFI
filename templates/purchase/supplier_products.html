@@ -173,6 +173,10 @@
     buscar.addEventListener('input', filtrar);
     categoria.addEventListener('change', filtrar);
     soloMarcados.addEventListener('change', filtrar);
+    if (new URLSearchParams(location.search).get('marcados') === '1') {
+        soloMarcados.checked = true;
+        filtrar();
+    }
     buscar.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter') return;
         e.preventDefault();

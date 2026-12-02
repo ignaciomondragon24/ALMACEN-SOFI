@@ -3,6 +3,7 @@ Purchase Views
 """
 import json
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse
@@ -157,7 +158,8 @@ def supplier_products(request, pk):
             f'Catálogo de {supplier.name} guardado: {len(selected_ids)} productos'
             f' ({added} agregados, {removed} quitados).' + detalle
         )
-        return redirect('purchase:supplier_products', pk=supplier.pk)
+        # Vuelve mostrando solo los marcados, así se ve de una qué quedó guardado.
+        return redirect(reverse('purchase:supplier_products', args=[supplier.pk]) + '?marcados=1')
 
     links = {link.product_id: link for link in supplier.supplier_products.all()}
     rows = []

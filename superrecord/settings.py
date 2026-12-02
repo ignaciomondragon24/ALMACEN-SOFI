@@ -197,6 +197,8 @@ LOGOUT_REDIRECT_URL = 'accounts:login'
 
 # Session settings
 SESSION_COOKIE_AGE = 1209600  # 2 weeks
+# El checklist de productos por proveedor manda varios campos por producto (catálogo de ~1600).
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 20000
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 
